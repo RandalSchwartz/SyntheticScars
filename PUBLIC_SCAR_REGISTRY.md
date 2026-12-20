@@ -726,6 +726,27 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-AST-13`: Resolved-AST Hoisting Scope Completeness (`CatchClauseParameter`, `DeclaredIdentifier`, Mutation Targets & `AssignedVariablePattern`) and Dead `element == null` Fallback Elimination
+
+* **Visibility**: Public (Open Source)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-AST-13}) \in \{\text{Target 30: TDD Implementation}, \text{Target 40: Adversarial Critic Review}\}$
+* **Origin**: `RandalSchwartz/BlocSignal` [Issue #504](https://github.com/RandalSchwartz/BlocSignal/issues/504) ([PR #604](https://github.com/RandalSchwartz/BlocSignal/pull/604), Field Test 476).
+* **The Wound**:
+  In `package:analyzer` lint rules that advise hoisting static subtrees out of a callback body (such as `prefer_builder_child`), incomplete scope and mutation-target visitors emit unsafe hoisting suggestions that fail to compile or change runtime behavior:
+  1. `_LocalBindingsCollector` omitting `visitCatchClauseParameter` (`catch (error)`) or `visitDeclaredIdentifier` (`for (final label in ...)`) allows subtrees capturing loop/catch bindings to be flagged as hoistable.
+  2. `_DependencyDetector` checking only `SimpleIdentifier` misses mutation-only reads/writes on `AssignmentExpression`, `PrefixExpression` (`++count`), `PostfixExpression` (`count++`), and Dart 3 `AssignedVariablePattern` (`(tapped,) = (true,);`), because those nodes store target references on `writeElement` / `readElement` / `element` rather than child `SimpleIdentifier` nodes.
+  3. Conversely, carrying unexercised `element == null` name-based fallback helpers (`_isFallbackName`, `_matchesContext`, `_matchesState`) inside an `AnalysisRule` that runs on resolved compilation units creates unreachable dead code, risks false name collisions on record field labels or wildcards, and stalls line coverage below `100%` (`88.04%` in Round 4 vs. `100.00%` in Round 5 after dead-code elimination).
+* **The Trap (The Seductive 5-6-7-8)**:
+  Collecting only `VariableDeclaration`, `DeclaredVariablePattern`, and `FunctionDeclaration` for local scope, matching only `SimpleIdentifier` for dependency detection, and defensively keeping name-based `element == null` fallback helpers "just in case the AST is unresolved."
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "HALT! In Dart's resolved AST, `catch` parameters, `for-in` identifiers, compound mutations, and Dart 3 pattern assignments do NOT all surface as `VariableDeclaration` or `SimpleIdentifier`! Check the full binding and mutation-target AST surface—and drop dead `element == null` name-based fallbacks that never execute in resolved `AnalysisRule` passes!"
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Complete Local-Binding Collection**: In hoisting/scope collectors that stop at `FunctionExpression` boundaries, override `VariableDeclaration`, `DeclaredVariablePattern`, `CatchClauseParameter`, `DeclaredIdentifier`, and `FunctionDeclaration` (adding `declaredFragment?.element` when non-null).
+  2. **Complete Dependency & Mutation-Target Detection**: Inspect `SimpleIdentifier`, `AssignmentExpression` (`writeElement` / `readElement`), `PrefixExpression` (`writeElement` / `readElement`), `PostfixExpression` (`writeElement` / `readElement`), and Dart 3 `AssignedVariablePattern` (`element`), while keeping `element != null` guards to prevent `null == null` false matches.
+  3. **Pure `Element`-Identity Matching (No Dead Name Fallbacks)**: On resolved `AnalysisRule` visitors, eliminate unreachable `element == null` string-name fallback helpers unless the rule explicitly supports unresolved ASTs and backs them with dedicated unresolved-import test fixtures (matching `SCAR-AST-12`).
+
+---
+
 ### 🩹 `SCAR-ASYNC-01`: Unawaited Futures in Controller Teardown
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Calling `dispose()` or `close()` on a stateful controller while background asynchronous stream events or HTTP requests are still resolving causes unhandled state emissions onto closed streams, crashing the application.
