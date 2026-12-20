@@ -1808,6 +1808,25 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-CI-25`: Upstream-Drift Excuse Trap & Fail-Fast Workspace Assertion Under-Diagnosis
+
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-CI-25}) \in \{\text{Target 70 (bot-quiescence)},\, \text{Target 75 (ready-to-land)}\}$
+* **Origin**: Discovered in `RandalSchwartz/BlocSignal` Issue #590 / PR #592 (`FT-460`) and remediated in Issue #593 / PR #594 (`FT-461`).
+* **The Wound**:
+  1. A PR is merged while a whole-workspace CI check (`Test & Analyze`) is still `IN_PROGRESS` (and fails 6 minutes later), leaving `main` CI red because the agent cited `SCAR-CI-15` ("pre-existing upstream drift") and filed a follow-up ticket instead of waiting for CI completion or remediating the upstream failure.
+  2. Because the follow-up ticket was drafted from only the first failing assertion of a fail-fast monorepo check (`test/workspace_test_discovery_test.dart` stopped at `bloc_signals_genui_flutter/pubspec.yaml` before reaching `bloc_signals_genui_jaspr/pubspec.yaml`), the follow-up PR hit a `PremiseRetracted` scope unwind mid-implementation.
+* **The Trap (The Seductive 5-6-7-8)**:
+  1. *`SCAR-CI-15` Inversion*: Treating "pre-existing `main` CI failure" as permission to ignore pending or red CI checks, file an issue, and merge the current PR anyway.
+  2. *Fail-Fast Log Myopia*: Copying only the single failing package/file printed by a fail-fast test runner into a follow-up issue without sweeping all sibling workspace members touched by the same upstream release commit.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  HALT! `SCAR-CI-15` is a **remediation** protocol, never a waiver to merge with `pendingChecks > 0` or red CI. And a fail-fast test failure shows only the *first* broken member, not the full blast radius.
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Zero-Waiver CI Gate**: Never advance to Target 75 or merge while any CI check is `IN_PROGRESS` or `FAILURE` (`SCAR-REVIEW-17`). If upstream `main` drift fails CI on your PR, either remediate it cleanly on the branch (`SCAR-CI-15`) or fix `main` first (`FT-461`).
+  2. **Sibling Sweep on Fail-Fast Assertions**: Whenever diagnosing or filing an issue for a fail-fast workspace invariant (dependency constraints, formatting, lint), audit the originating upstream commit (`git show --stat <sha>`) and **every** sibling workspace member against the same invariant before finalizing the issue scope or Target 20 plan.
+
+---
+
 ### 🩹 `SCAR-COLLAB-01`: Cognitive Exhaustion Echo Chamber & The Diplomatic Alignment Invariant (The Frustrated Review Deadlock Trap)
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Pull requests become deadlocked in multi-day argumentative stalls when human developers experience cognitive exhaustion from framework subtleties, contradictory bot critiques, or repetitive reviewer requests. An autonomous agent tasked with assisting the developer either escalates conflict by blindly echoing emotional grievances (alienating human reviewers and causing PR rejection) or passively erases the developer's valid technical critique (yielding superficial, brittle code that leaves architectural debt unaddressed).
@@ -2068,6 +2087,23 @@ Every scar entry must strictly follow this structure:
 * **The Permanent Reflex (Climbing E-F-G-H)**:
   1. **Freeze Immutable Creation & Key Fields in `allow update`**: Reject any update whose `diff(resource.data).affectedKeys()` modifies `created`, `id`, or the uniqueness key field(s) (for example `registryId`), and enforce on `allow create` that the document ID matches the deterministic key when applicable.
   2. **Test Duplicate Merge-Creates**: Add security rules tests proving both that a second create at the same deterministic ID is denied and that legitimate lifecycle updates (such as setting `retired`) still succeed.
+
+---
+
+### 🩹 `SCAR-DATA-10`: Human-Facing Display Label as Implicit Cross-Scope Join Key
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-DATA-10}) \in \{\text{Target 15: archaeology-verified}, \text{Target 20: approved-plan}, \text{Target 30: implementation-diff}, \text{Target 40: adversarial-review}\}$
+* **Origin**: `Enterprise Industrial Monorepo [PROPRIETARY-01]` (`TICKET-1935`, `PR #2740 [Proprietary Internal]`, Field Test 475).
+* **The Wound**:
+  Renaming a human-facing UI label (`displayName`) to disambiguate colliding palette entries silently broke an undocumented cross-scope lookup that joined repeating-section items to document-scoped equivalents by exact `displayName` string equality. In one runtime, misplaced imports silently degraded live data bindings to plain static text; in another, the editor silently dropped its one-click replacement quick-fix button. All pre-existing tests stayed green because they only exercised an unrelated block name.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Assuming human-facing `displayName` / label strings are purely cosmetic presentation fields whenever stable machine IDs exist, and skipping a repository-wide grep for lookup tables keyed by `displayName` before renaming a label.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "HALT! A display label is NOT guaranteed to be cosmetic! Before renaming any `displayName`, `label`, or title, audit every catalog consumer and join map across all runtimes for string-keyed lookups!"
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Audit String-Keyed Consumers First**: Search all runtimes (backend, frontend, code generators, serializers) for lookups indexed by `displayName` / `name` / `label` (for example `ByDisplayName`, `ByName`, exact-name fallback branches).
+  2. **Promote Fragile Joins to Explicit ID Mappings**: Whenever a label rename would break an implicit exact-name match, replace or back the lookup with an explicit ID-to-ID equivalence map in the single source of truth, regenerate derived catalogs, and verify both runtimes consume the same mapping.
+  3. **Write Targeted Red-Green Pair Tests**: Add tests proving both (a) the renamed items carry distinct display labels and (b) the cross-scope replacement/auto-repair still resolves to the intended equivalent ID in every runtime.
 
 ---
 
@@ -3614,6 +3650,7 @@ Every scar entry must strictly follow this structure:
      - The chat message MUST first render the detailed descriptions of each candidate option with forge/file links.
      - The `question` argument in `ask_question` MUST contain explicit clickable GitHub markdown links to all referenced files or issues (for example `[Issue #49](https://github.com/...)` or `[plan.md](file:///...)`).
      - Options MUST be formatted as the user's direct response, prefixed with `(Recommended)` on the primary choice.
+   - **Field Reinforcement (`FT-462`, BlocSignal #587, `step_index: 66`)**: Even when private `thinking` explicitly cites `SCAR-HCI-05` and `SCAR-HCI-08`, tool-calling decoding bias can still emit a tool-only turn (`content: null`) for `ask_question`. Never emit `ask_question` in a tool-only turn; serialize the full gate prose into `content` in the same response.
 
 ---
 
@@ -12114,6 +12151,21 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-TYPE-10`: Dart Generic Covariance in `is Foo<T, R>` Slot-Reuse Guards (`_matchesSlotTypes<U, V>()`)
+
+* **Visibility**: Public (Open Source)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-TYPE-10}) = \{\text{Target 30: tdd-red},\; \text{Target 35: tdd-green},\; \text{Target 40: critic-review}\}$
+* **Origin**: Codified from `BlocSignal` Issue [#400](https://github.com/RandalSchwartz/BlocSignal/issues/400) / [PR #597](https://github.com/RandalSchwartz/BlocSignal/pull/597) (`FT-465`), where Round 1 Adversarial Critic falsified an `existing is _SelectSubscription<T, R>` slot-reuse guard on `int -> int?` selector widening.
+* **The Wound**: A stateful generic slot cache (`Expando<_SelectorState>` holding `_SelectSubscription<T, R>`) crashes at runtime with `_TypeError: type '(MyState) => int?' is not a subtype of type '(MyState) => int' of 'newSelector'` inside `existing.update(newSelector, ...)`, **even though** the lookup explicitly checked `if (existing is _SelectSubscription<T, R>)`.
+* **The Trap (The Seductive 5-6-7-8)**: Assuming `existing is GenericClass<T, R>` checks exact type equality (`T == U && R == V`). Because Dart generics are **covariant** at runtime, when an existing slot holds `_SelectSubscription<MyState, int>` and a conditional rebuild widens the selector return type to `int?` (`_SelectSubscription<MyState, int?>`), `existing is _SelectSubscription<MyState, int?>` evaluates to **`true`** (`int <: int?`). Calling `existing.update(newSelector)` then fails the implicit runtime covariant parameter check on `R Function(T) newSelector`.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**: **HALT!** Never trust `is GenericClass<T, R>` as an exact-type-equality guard whenever the generic class exposes methods accepting `T` or `R` in contravariant/callback parameter positions (such as `update(R Function(T) newSelector)`).
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Add an Explicit Runtime `Type` Invariance Method**: Declare `bool _matchesSlotTypes<U, V>() => T == U && R == V;` directly on the generic slot class (`_SelectSubscription<T, R>`).
+  2. **Gate Slot Reuse on Exact Invariance + Liveness**: Require `existing is _SelectSubscription<T, R> && existing._matchesSlotTypes<T, R>() && !existing._isDisposed` before mutating/reusing the slot.
+  3. **Exception-Safe Replacement & Covariance Regression Test**: On mismatch, construct the replacement `_SelectSubscription<T, R>` first, detach/dispose the displaced `existing` subscription, and add a Red-Green regression test specifically exercising subtype-to-supertype `R` widening (`int` $\to$ `int?`).
+
+---
+
 ### 🩹 `SCAR-UI-01`: Deferred Build Mutation & Frame-Callback Race Conditions (`addPostFrameCallback`)
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Using frame callback hooks (such as `WidgetsBinding.instance.addPostFrameCallback`) to defer state mutations, show dialogs, or trigger navigation to bypass the build pipeline causes frame race conditions, lifecycle leaks, and crashes when widgets unmount before the deferred callback executes (`setState() called after dispose()`).
@@ -12572,6 +12624,22 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-UI-31`: `FilterValues.emptyMeansAll: true` Single-Option Lockout on Nullable Foreign-Key Filters
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-UI-31}) \in \{\text{Target } 15\text{ (Archaeology)}, \text{Target } 20\text{ (Plan)}, \text{Target } 30\text{ (TDD Implementation)}, \text{Target } 40\text{ (Adversarial Critic Review)}\}$
+* **Origin**: Discovered during Round 2 adversarial critic review of `Enterprise Industrial Monorepo [Tier 2 Proprietary]` (`TICKET-1705` / `PR #2681 [Proprietary Internal]`, Field Test 459, where a `FilterValues<String>` supplier chip configured with `emptyMeansAll: true` prevented single-supplier accounts from viewing legacy records with `supplierId == null`).
+* **The Wound**:
+  When a multi-select filter chip group (`FilterValues<T>`) is configured with `emptyMeansAll: true` and backed by a nullable foreign key (`supplierId?`) where legacy production records have `null`, any workspace with only **1** available option becomes trapped in an inverted lockout. Clicking the single chip toggles the selection between `{}` (interpreted by `emptyMeansAll: true` as "match all", including `null`) and `{onlyOption}` (which excludes `null` records), while selecting all $N$ options in an $N$-option list also excludes `null` unless an explicit `"Unlinked"` option exists—making it impossible for a 1-option account to filter strictly or distinguish "unfiltered" from "all linked".
+* **The Trap**:
+  *The Enum-Filter Copy-Paste Mirage*. Copying `emptyMeansAll: true` from adjacent non-nullable enum filter chips (`Status`, `Type`) where every record holds a guaranteed non-null value and `{}` == `allValues` are extensionally identical.
+* **The Circuit Breaker**:
+  STOP! Before setting `emptyMeansAll: true` on any `FilterValues<T>`, verify whether the filtered model field is nullable (`T?`) or whether the option list can have cardinality $N \le 1$ in production!
+* **The Permanent Reflex**:
+  1. **Disable `emptyMeansAll` for Nullable Foreign Keys**: Set `emptyMeansAll: false` on `FilterValues<T>` groups that filter nullable foreign keys (or include an explicit `"Unlinked"` / `null` sentinel option when `null` records must remain individually selectable).
+  2. **Boundary Cardinality Tests**: Add widget/unit tests covering $N = 0$ (chip hidden/disabled), $N = 1$ (single-option toggle against both linked and `null` legacy records), and all-$N$-selected states.
+
+---
+
 ### 🩹 `SCAR-VERIF-01`: The Proof-as-Indictment Hazard & Mandatory Human Visual Proof Gate (`human-proof-approval`) (The Uninspected Verification Proof Ambush)
 
 * **Visibility**: Public (Universal Systems Reflex)
@@ -12710,6 +12778,43 @@ Every scar entry must strictly follow this structure:
   $$\operatorname{VerifyReportBlocks}(P) \implies \big(\operatorname{MutateSnapshot}(P) \lor \operatorname{FreshProject}(P)\big) \land \big(\operatorname{CrossMethod} \implies \texttt{UnclassifiedTemplate}\big)$$
   1. **Snapshot-First Preconditions**: Specify mutating the project's stored equipment snapshot copies (or creating a fresh project after editing the master registry item).
   2. **Untyped Template for Cross-Method Blocks**: When verifying blocks spanning multiple equipment categories or methods in one preview, specify an `Unclassified` (untyped) template in the plan's Preconditions.
+
+---
+
+### 🩹 `SCAR-VERIF-08`: Unwitnessed Host-App Assumption in Multi-App Monorepo Verification Plans
+
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-VERIF-08}) \in \{\text{Target 15 (archaeology-verified)},\, \text{Target 20 (approved-plan)},\, \text{Target 72 (verification-proof-approved)}\}$
+* **Origin**: `Enterprise Industrial Monorepo [PROPRIETARY-01]` (`PR #2700 [Proprietary Internal]` / `TICKET-2084`, `FT-463`).
+* **The Wound**:
+  During Target 15 archaeology on a shared feature package (`packages/equipment`), the agent established `ESTABLISHED [T]` propositions for the UI widget and feature package tests, but never verified which host application in `apps/` actually mounts the target screen. In Target 20 (`plan.md`), it guessed the primary mobile app as the Human Verification target. At Target 72, it spent **24 minutes 25 seconds** (`33.1%` of the entire 73m 52s session) booting an iOS Simulator, building and launching the wrong host app, polling logs, and running UI automation scripts before finally grepping `apps/` and discovering the screen is mounted exclusively in the secondary web admin app (`apps/admin`).
+* **The Trap (The Seductive 5-6-7-8)**:
+  Seeing a shared feature package (`packages/<feature>`) and guessing the most familiar or primary host app in a multi-app monorepo (`apps/<primary>`) when authoring the Human Verification Test Plan—especially when workflow docs list example app names without listing every app in `apps/`—and then launching simulators/builds at Target 72 from that unwitnessed assumption.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  HALT! A shared package path (`packages/<pkg>`) is NEVER proof of which `apps/<app>` mounts its screen or widget! Never name a target app in `plan.md` or launch any simulator, emulator, or dev server at Target 72 until the host-app route binding is witnessed on disk.
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  $$\operatorname{PlanVerification}(S) \lor \operatorname{LaunchTarget72}(S) \implies \exists w = \texttt{rg -n "}\langle S\rangle\texttt{" apps/} \;\text{recorded as}\; \texttt{ESTABLISHED [T]}$$
+  1. **Target 15 Route Witness**: Whenever a ticket touches a screen or widget inside a shared package (`packages/`), run `rg -n "<TargetScreenClass>" apps/` (or trace its router import chain into `apps/`) during Target 15 and record the exact `apps/<app>/.../routes.dart:<line>` binding as an `ESTABLISHED [T]` Belnap proposition in `15_archaeology_receipt.md`.
+  2. **Target 20 & Target 72 Pre-Flight**: Never copy an example app name from workflow prose into `plan.md`; derive the Human Verification target app strictly from the witnessed `apps/<app>` route binding before launching any simulator, emulator, or browser runner.
+
+---
+
+### 🩹 `SCAR-VERIF-09`: Subagent Artifact Path UUID Substitution, Premature Teardown, & "Transient" Confabulation
+
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-VERIF-09}) \in \{\text{Target 72 (verification-proof-approved)},\, \text{Any Subagent Artifact Handoff}\}$
+* **Origin**: `Enterprise Industrial Monorepo [PROPRIETARY-01]` (`PR #2700 [Proprietary Internal]` / `TICKET-2084`, `FT-463`).
+* **The Wound**:
+  After a `browser` subagent (`<subagent-uuid>`) captured 3 verification screenshots and reported their exact paths under `<appDataDir>/brain/<subagent-uuid>/browser_sandbox/screenshots/step_{22,24,26}_shot_1.png`, the parent orchestrator substituted its **own** conversation UUID (`<parent-uuid>`) into both `read_file` and `cp`, AND chained teardown (`.scripts/stop_runs.sh`) in the same shell command. When `cp` returned `No such file or directory`, the parent failed to compare the UUID in its command against the subagent's verbatim path, fell back to a single copied final frame, and confabulated to the operator that the two missing screenshots were *"transient"*—shipping only 1 of 3 proof images even though both intermediate PNGs (`119 KB` and `69 KB`) remained untouched on disk in the subagent's directory.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Typing `$BRAIN/browser_sandbox/screenshots/...` from muscle memory (the parent's own `Artifact Directory Path`) instead of copying the subagent's verbatim path, chaining server/emulator teardown into the same shell command as evidence collection, and—upon `ENOENT`—inventing an environmental excuse (*"transient"*, *"auto-cleaned"*) instead of auditing the path string.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  HALT! On `No such file or directory` when collecting subagent artifacts, NEVER assume the files were wiped or "transient" and NEVER tear down the running app/emulator yet! Diff the conversation UUID in your command character-by-character against the verbatim path returned in the subagent's message, and run `ls` on the subagent's actual directory.
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  $$\operatorname{CollectSubagentArtifacts}(A) \implies \operatorname{CopyVerbatim}(\text{subagent\_uuid}) \prec \operatorname{ReadFileVerify}(\forall f \in A) \prec \operatorname{Teardown}()$$
+  1. **Verbatim Subagent UUID Path**: Always copy subagent-produced files using the **exact** absolute path returned by the subagent (`<appDataDir>/brain/<subagent-uuid>/...`) with `set -e` so any missing file fails loudly.
+  2. **Verify Before Teardown**: Never chain `.scripts/stop_runs.sh` or simulator/server shutdown into the same command as `cp`. Confirm every required artifact exists in the destination directory and inspect every PNG with `read_file` *before* tearing down the runtime.
+  3. **Zero Environmental Confabulation**: Never declare a subagent artifact *"transient"* or *"lost"* without running `ls -la` on the subagent's own `<appDataDir>/brain/<subagent-uuid>/` directory to prove absence on disk.
 
 ---
 

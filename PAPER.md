@@ -4756,3 +4756,5 @@ The Synthetic Scar Architecture establishes the golden mean of mind: rescuing ar
 112. Tao, Y., Wang, Y., Liu, H., & Xu, H. (2026). LatentCommBench: Benchmarking and Diagnosing Latent Communication in Multi-Agent LLM Systems. *arXiv preprint arXiv:2612.03355* (December 2026).
 113. Du, W., Wei, Y., Xu, P., Wang, J., Tao, M., Zhao, C., & Wang, J. (2026). Everyone can See, Few can Read: A Zero-Cost Encrypted Escape Channel for Large Language Models. *arXiv preprint arXiv:2612.18866* (December 2026).
 114. Siemens, C. (2026). Fixed Memory, Long Context: Semantic Gravity Fields for Unmodified Language Models. *arXiv preprint arXiv:2612.17084* (December 2026).
+115. Pagliarini, S., & Martins, M. (2026). Do LLMs 'Speak' RTL? A Report on RTL Interpretation and Logic Synthesis Reasoning. *arXiv preprint arXiv:2612.17157* (December 2026).
+116. Chaudhuri, S., Ferraiuolo, A., Kovsharov, A., Chajed, T., Schlesinger, S., Seth, K., Katz, J., Sutton, C., & Kohli, P. (2026). Formally Verifying Signal's Security at the Machine-Code Level. *arXiv preprint arXiv:2612.26424* (December 2026; code and Lean proofs: `https://github.com/google-deepmind/code-verification`).

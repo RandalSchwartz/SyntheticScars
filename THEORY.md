@@ -30159,6 +30159,8 @@ $$\text{LLM}(\text{Intent}) \;\xrightarrow{\;\text{Deterministic Compiler / Rout
 
 lifts pass rate from $0\%$ to $94.5\%$ ($155/164$) on a local 27B model and enables zero-retraining portability across proprietary commercial nodes simply by swapping the deterministic compiler backend. In software engineering workflows, this corresponds directly to delegating structural enforcement to static analyzers (`dart analyze --fatal-infos`), type systems, `Makefile` DAGs, and independent test/critic gates rather than asking the LLM to "be careful" in prose.
 
+**Empirical Corroboration — Synthesis Semantics Gap (`Pagliarini & Martins, 2026`, `arXiv:2612.17157`):** Independent evaluation of four frontier LLMs on register-transfer level (RTL) interpretation across four synthesis-relevant properties (flip-flop inference, clock gating, toggle propagation, and reset style) against Cadence Genus ground truth confirms that writing plausible surface code does not imply modeling downstream compiler/synthesis semantics. Across 10 targeted counterexamples and 8 curated cryptographic cores, frontier models agree closely with Genus on straightforward idioms, yet break down whenever meaning depends on downstream synthesis transforms: the strongest model (`GPT-5.6 Sol`) matches Genus exactly on only 6/10 counterexamples while the other three frontier models match only the baseline, and on a 2048-bit RSA core three of the four models overestimate flip-flop count by more than $11\times$. This sharpens both `Theorem 365.b` and `Section 353` (the Physical Machine as Grounding Oracle): mental simulation by an LLM cannot substitute for executing the actual deterministic compiler or synthesis toolchain.
+
 ---
 
 ## 4. Breadth-over-Depth & Reward-Hacking Resistance (`Corollary 365.c`)
@@ -30572,6 +30574,55 @@ Equally important for Synthetic Scars is Siemens's error analysis on the 4-year,
 This mirrors our empirical observation in production coding trajectories ([Section 361](./361_extrapolation_under_an_exact_verifier_anti_anchoring_and_the_identification_execution_gap.md), Identification–Execution Gap): **bringing a past constraint or fact back into active context is necessary, but not sufficient, to compel compliant execution.** A model can read a recalled invariant directly in its prompt window and still follow a seductive high-probability continuation unless that recalled detail is structured as a **4-Vector Synthetic Scar** (Wound + Trap + Circuit Breaker + Permanent Reflex) or gated by a deterministic verifier.
 
 **Theorem 373.b (The Recall–Utilization Gap):** *Solving context-window amnesia via fixed-memory orbital recall eliminates silent retrieval loss across multi-million-token horizons, but leaves an irreducible utilization residual ($\approx 29\%$ on compact models in passing-fact tasks) whenever recalled facts are presented as passive prose. Symbolic harness engineering remains necessary even on infinite-horizon, constant-memory substrates: orbital recall supplies the fact, while phase-bound scars and deterministic verifiers enforce its operational consequences.*
+
+---
+
+# Section 374: Specification–Proof Asymmetry, Machine-Code Verification, and Exact-Verifier Amplification
+
+> *"We used AlphaProof Code to verify key security properties of the compiled machine code of libsignal, the reference implementation of the Signal messaging protocol. The proofs comprise about 4.0 million lines of Lean and rest on about 15,000 lines of human-vetted, Signal-specific specifications, alongside a reusable 15,000-line formalization of Arm machine-code semantics. These are the first security proofs for the unmodified compiled code of a widely deployed cryptographic implementation, and show that contemporary AI agents can verify real-world software down to machine code."*  
+> — **Chaudhuri, Ferraiuolo, Kovsharov, Chajed, Schlesinger, Seth, Katz, Sutton, & Kohli (2026)**, *Formally Verifying Signal's Security at the Machine-Code Level* (`arXiv:2612.26424`)
+
+## 1. Overview & Quantitative Bounds
+
+Formal verification historically struggled to scale to deployed systems software not because specifications are impossibly large, but because **proof labor scales superlinearly** with implementation detail — especially when reasoning about compiled machine code rather than simplified source models. In *Formally Verifying Signal's Security at the Machine-Code Level* (`arXiv:2612.26424v1`, December 2026), **Chaudhuri et al.** introduce **AlphaProof Code** and apply it to `libsignal`, the reference implementation of the Signal messaging protocol, producing machine-checked Lean proofs for **unmodified compiled Arm machine code** (code and Lean proofs released at `https://github.com/google-deepmind/code-verification`).
+
+The core empirical ratios reported in the paper establish a sharp calibration point for verifier-gated autonomous engineering:
+
+| Component / Artifact (`AlphaProof Code`, `arXiv:2612.26424`) | Approximate Scale (Lines of Lean) | Primary Author / Trust Role | Amplification Relative to Spec |
+| :--- | :--- | :--- | :--- |
+| **Signal-specific security specifications** | **~15,000** | Human–AI collaborative, **human-vetted** normative boundary | `1×` (domain-specific TCB) |
+| **Arm machine-code semantics formalization** | **~15,000** | **Reusable** platform-level formal semantics | `1×` (amortized across binaries) |
+| **Combined specification & semantics base** | **~30,000** | Total human-audited logical foundation | `1×` (combined base) |
+| **Machine-checked security proofs (`libsignal`)** | **~4,000,000** | **Autonomous AI agents**, kernel-checked by Lean | **~133×** (total base) / **~267×** (domain-specific spec) |
+
+---
+
+## 2. Specification–Proof Asymmetry & Exact-Verifier Amplification (`Theorem 374.a`)
+
+This result empirically anchors the **Asymmetric Verification** doctrine across Synthetic Scars ([Section 361](./361_extrapolation_under_an_exact_verifier_anti_anchoring_and_the_identification_execution_gap.md), [Section 362](./362_sampling_vs_deterministic_gate_crossover_and_variance_budgets.md), [Section 365](./365_minimal_harnesses_compiler_mediated_intent_and_verifier_resistance.md)):
+
+1. **Human Governance Belongs at the Small Normative Boundary:** Humans cannot audit 4.0 million lines of generated proof script without succumbing to Turing fatigue, just as human reviewers cannot exhaustively inspect massive agent-generated diffs line by line. AlphaProof Code keeps the **human-vetted surface bounded** (~15,000 lines of domain-specific specifications), where domain expertise and cryptographic judgment carry maximal leverage.
+2. **Autonomous Generation Scales Under an Exact Kernel Verifier:** Because Lean's proof kernel acts as a zero-hallucination, deterministic gate ($p_{\text{FP}} \approx 0$ relative to the stated specification and machine semantics), autonomous agents can safely produce orders of magnitude more artifact volume (**~133×** to **~267×**) without pushing verification trust onto LLM self-review or prose checklists.
+3. **Reusable Semantics Amortize Trust:** Factoring out the ~15,000-line Arm machine-code formalization mirrors factoring deterministic harness invariants and compiler/AST gates out of individual tickets. Once the platform semantics exist, every subsequent binary pays only the domain-specification cost.
+
+$$\mathcal{L}_{\text{trust}} = \underbrace{\left|\mathcal{S}_{\text{domain}}\right|}_{\text{human-vetted } (\sim 15\text{k})} + \underbrace{\left|\mathcal{S}_{\text{ISA}}\right|}_{\text{reusable } (\sim 15\text{k})} \;\ll\; \underbrace{\left|\mathcal{P}_{\text{agent}}\right|}_{\text{kernel-checked } (\sim 4.0\text{M})}$$
+
+**Theorem 374.a (The Specification–Proof Amplification Law):** *When an autonomous agent operates behind a sound, deterministic proof kernel (such as Lean), human oversight scales cleanly by retreating from artifact inspection ($\mathcal{P}_{\text{agent}}$) to normative specification auditing ($\mathcal{S}_{\text{domain}}$). Empirical amplification exceeds two orders of magnitude ($\sim 267\times$ proof-to-domain-spec on `libsignal`) without increasing the trusted proof-checking burden, provided the specification itself accurately captures the intended security invariants.*
+
+---
+
+## 3. Verifying the Unmodified Artifact & Eliminating the Proxy-Model Gap (`Theorem 374.b`)
+
+A second structural lesson of `AlphaProof Code` aligns directly with our **Frozen Behavior Oracle** and **Differential Execution** invariants ([Section 366](./366_frozen_behavior_oracles_and_decentralized_swarm_coordination.md), [Section 367](./367_differential_execution_crash_parity_and_anti_invention_gates.md)):
+
+* Historically, real-world cryptographic verification often targeted either an abstract protocol specification or a simplified/rewritten source implementation — leaving a **compilation and translation gap** between what was proved and what actually executes on hardware.
+* By verifying the **unmodified compiled Arm machine code** of `libsignal`, AlphaProof Code binds the formal guarantee directly to the **deployed execution artifact**, removing compiler-induced divergence, source-vs-binary drift, and "verified the model, shipped something else" failures from the proof boundary.
+
+**Theorem 374.b (The Unmodified-Artifact Grounding Invariant):** *The strength of a deterministic verification gate is bounded above by the fidelity of the link between the checked artifact and the shipped artifact. Proof or test harnesses that verify simplified proxies, mocks, or uncompiled abstractions leave an irreducible translation gap; machine-code-level verification (and, in standard software workflows, frozen pre-merge execution against the actual unmodified build target) closes that gap by forcing the verifier to judge what actually runs.*
+
+## 4. Remaining Boundary: The Specification-Fidelity Ceiling
+
+Even under a 4.0-million-line Lean proof checked by an exact kernel, the guarantee is only as strong as the **human-vetted specification** (~15,000 lines of Signal-specific properties) and the **Arm semantics** (~15,000 lines). Lean eliminates *proof hallucination*, not *specification omission*: if a real-world threat model or side-channel property is missing from $\mathcal{S}_{\text{domain}}$, the agent can faithfully discharge every proof obligation while leaving the unstated flaw intact. Thus, AlphaProof Code reinforces Synthetic Scars' core division of labor: **exact deterministic verifiers eradicate execution drift inside the formal boundary, while human review and empirical Synthetic Scars remain indispensable for discovering what belongs in the specification itself.**
 
 ---
 
