@@ -30681,6 +30681,71 @@ The release of **10,000 real-world agentic traces** alongside a reproducible Pyt
 
 ---
 
+# Section 376: Recursive Spec-Driven Development, Tombstone Amnesia, and Iso-Model Epistemic Isolation
+
+> *"Linear Spec-Driven Development (SDD) treats specifications as disposable open-loop inputs (`Spec -> Code -> Done`), reliably curing first-order prompt improvisation ('vibe coding') while breaking down across both brownfield and greenfield repositories on three structural ceilings: emergent mid-build reality ($S_0 \neq S_1$), missing negative space (tombstone amnesia), and builder self-validation bias. ... Recursive Spec-Driven Development (RSDD) closes the engineering control loop: every candidate implementation is gated by a zero-write, cold-context auditor, and every surviving architectural delta or dead-end tombstone recursively ratifies back into the repository's governing decision state ($S_{0, n+1} = \mathcal{R}(S_{1, n})$) before the next pass begins."*  
+> — **Elijah N. Dean (2026)**, *From Open-Loop Specs to Recursive Spec-Driven Development: Counteracting Context Rot and Completion Bias with Isolated Verification Harnesses* (`DOI: 10.5281/zenodo.25367516`, v1.0.0)
+
+## 1. Overview & Quantitative Bounds
+
+Published independently on December 17, 2026 (`DOI: 10.5281/zenodo.25367516`, CC-BY-4.0 working paper), **Elijah N. Dean** presents a striking convergent formulation of several core invariants underlying the Synthetic Scar Architecture. Where linear Spec-Driven Development (SDD) treats a specification as a one-shot open-loop input, **Recursive Spec-Driven Development (RSDD)** converts specification, implementation, and verification into a closed feedback loop backed by persistent failure memory and strict context isolation.
+
+The multi-repository production telemetry reported in the Zenodo record evaluates **19 builds** and **35 cold audit passes** across three repositories using frontier **Gemini Carbon** architecture passes paired with **Gemini Neon** for both scoped implementation and cold zero-write auditing:
+
+| Metric (`RSDD`, `zenodo.25367516`) | Reported Value | Significance for Synthetic Scars |
+| :--- | :--- | :--- |
+| **Total evaluated builds / cold audit passes** | **19 builds** / **35 passes** (3 repositories) | Multi-repo production telemetry rather than synthetic single-file toy tasks |
+| **Iteration-1 clean pass rate** (all unit tests already passing) | **31.6%** (`6/19`) | Confirms green unit tests are insufficient; **68.4%** (`13/19`) harbored structural bloat or runtime defects caught only by cold audit |
+| **Greenfield Iteration-1 clean pass rate** | **16.7%** (`1/6`) | Shows tightly specified greenfield builds still fail first-shot structural and efficiency verification at high rates |
+| **Cumulative pass rate by Iteration 2** | **84.2%** (`16/19`) | Most detected defects clear on the first corrective cycle after cold-audit feedback |
+| **Bounded convergence ($\le 3$ passes)** | **100.0%** (`19/19`) | Demonstrates deterministic convergence of sequential cold-audit gating without runaway repair loops |
+| **Defect-quota inflation** (`54` clean blocks) | **0%** | Cold auditors did not manufacture fake defects to satisfy an implicit "find something wrong" bias |
+| **Blocking defects intercepted** (`n1 = 8` sub-cohort) | **22 blocking defects** | Quantifies substantive pre-merge defect yield per audited build |
+| **Mean marginal API overhead per build** | **\$0.16** | Empirical cost bound showing sequential epistemic isolation is far cheaper than manual cleanup or parallel subagent duplication |
+
+---
+
+## 2. Structural Convergence with the Synthetic Scar Architecture
+
+The theoretical mapping between RSDD and Synthetic Scars is nearly one-to-one across five orthogonal mechanisms:
+
+| RSDD Mechanism (Dean, 2026) | Synthetic Scars Equivalent | Shared Structural Invariant |
+| :--- | :--- | :--- |
+| **Zero-write, cold-context auditor** ($\le 16\text{k}$ tokens); builder holds zero grading authority | Make-Fork Subagent Architecture (`SCAR-PROC-95`) & independent auditor barrier (`SCAR-META-02`) | **Symmetric epistemic isolation**: writers never grade their own diffs, and graders hold zero source-mutation rights |
+| **Missing negative space ("tombstone amnesia")** via append-open-until-`Implemented` failure tombstones | Codified scars (*The Trap* + *The Wound* + *The Circuit Breaker* + *The Permanent Reflex*) | **Negative-space persistence**: recording dead ends prevents future sessions from re-exploring refuted trajectories |
+| **Zero-token default architectural memory (AADRs)** indexed strictly by noun-only blast-radius touchpoints (`~1k–2k` token floor maps) | Phase-bound scar injection $\mathcal{S}_{\text{Worker}}(T_k) = \{s \in \mathcal{S} \mid T_k \in \Phi(s)\}$ | **Attention-budget hygiene**: load only touchpoint- or phase-relevant invariants to avoid context rot |
+| **Unidirectional public-ADR / private-IDR citation firewall** | Two-tier visibility classification (`Public` vs. `Private`) & fail-closed negative regex audit | **Confidentiality boundary**: public architectural memory never leaks private operational identifiers |
+| **Recursive state ratification** ($S_{0, n+1} = \mathcal{R}(S_{1, n})$) | Neocortical compilation & post-mortem vaccine ratcheting into `workflows/.../references/` | **Closed-loop learning**: every surviving delta and failure mode feeds forward into the next iteration's governing state |
+
+---
+
+## 3. Iso-Model Epistemic Isolation (`Theorem 376.a`)
+
+A common methodological objection to multi-agent review is that an adversarial critic only finds bugs because it uses a *stronger* or *different* model than the builder. Dean (2026) resolves that confound directly via an **iso-model control**: both the scoped implementer and the cold zero-write auditor run on the exact same model (**Gemini Neon**), separating **context hygiene** from raw model capability.
+
+In a single-chat session, the builder retains its own generation history, justification traces, and completion-bias priors; under transformer attention dilution ("context rot"), the builder exhibits strong self-validation bias toward its own code even when prompted to review critically. Wiping the builder's conversational context and passing only the diff plus minimal bounded context ($\le 16\text{k}$ tokens) to a zero-write instance of the *same* model breaks that self-validation loop and intercepts **68.4%** (`13/19`) of builds that had already cleared unit tests.
+
+**Theorem 376.a (The Iso-Model Isolation Law):** *For a fixed model checkpoint $M$, epistemic separation between a write-authorized builder and a zero-write, cold-context auditor ($\le 16\text{k}$ tokens) yields a strictly positive defect-detection gain over self-review by the same checkpoint—even when all unit tests already pass—at a negligible marginal token cost ($\approx \$0.16$ per build in Dean's telemetry).*
+
+---
+
+## 4. Sequential Isolation vs. Concurrent Subagent Fan-Out (`Theorem 376.b`)
+
+Dean's companion empirical observation—reinforced in the public practitioner discussion accompanying the release—draws a crisp operational boundary between **sequential context-restricted stages** and **concurrent parallel subagent fan-out**:
+
+* **Parallel fan-out over shared mutable design surfaces** burns quota rapidly while baking in duplicate helpers and contract drift because sibling builders lack each other's emergent mid-build reality ($S_0 \neq S_1$).
+* **Sequential isolation** hands a single clean state forward through bounded roles (`architect` $\to$ `implementer` $\to$ `cold zero-write auditor` $\to$ `ratify`), keeping token overhead bounded while guaranteeing **100%** convergence within $\le 3$ passes across the evaluated cohort.
+
+**Theorem 376.b (The Sequential-Over-Parallel Principle):** *When sub-tasks share evolving architectural contracts, sequential epistemic handoffs dominate concurrent parallel fan-out: parallel execution optimizes wall-clock latency only for embarrassingly independent work units, whereas sequential cold-context gates eliminate contract drift and duplicate helper proliferation at bounded cost.*
+
+---
+
+## 5. Related Standards & Scope Note
+
+The Zenodo record also references three companion standards by the same author (`Dean Innovative Design LLC`): *State Recognition Before Execution: Blind S0 / S1 / SN Epistemic Benchmarking* (`10.5281/zenodo.24598906`), *TOKENME.txt: A Declarative Epistemic State, Polymorphic Coordinate, and Merkle Verification Specification* (`10.5281/zenodo.24117917`), and *Agent-Hardened Architecture Decision Records (AADR) Standard* (`10.5281/zenodo.25050917`). This ingestion is grounded strictly in the published `zenodo.25367516` metadata and abstract; the underlying PDF (`Dean_2026_Recursive_Spec_Driven_Development.pdf`) and companion standards can be inspected separately for deeper protocol mechanics such as the disk-pinned technical rebuttal channel and the five-stage upstream discovery funnel.
+
+---
+
 ## 🧬 Conclusion: From Ephemeral Prompts to Neocortical Crystallization
 
 Biological brains consolidate daily experiences during slow-wave and REM sleep via **hippocampal replay**, extracting general principles from episodic events and transferring them to the permanent neocortex.

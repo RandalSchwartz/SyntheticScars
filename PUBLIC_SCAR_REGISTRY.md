@@ -3601,6 +3601,7 @@ Every scar entry must strictly follow this structure:
      - **Target 45 (Review Approval)**: Chat body must present the Six Pillars verdict, test passing count, and hash receipt, with a link: `👉 [Inspect Approved Review: self_critical_review.md](file:///.../self_critical_review.md)`.
      - **Target 75 (Landing Approval)**: Chat body must present the remote CI status and bot review verdicts with a direct link to the pull request: `👉 [Inspect Pull Request #XX](https://github.com/.../pull/XX)`.
   3. *Zero Blind Gates*: Emitting `ask_question` with `content: null` or without an artifact link is classified as a severe UI ergonomic regression.
+   - **Field Reinforcement (`FT-479`, `TICKET-1849` / `PR #2753 [Proprietary Internal]`, `L144` & `L198`)**: Both `ask_question` calls included valid markdown links inside the modal `question` string yet emitted `CONTENT_LEN=0` in the chat stream, proving that in-modal links do **not** suppress tool-only decoding bias. Always serialize the substantive gate summary directly into `content` alongside `ask_question`.
 
 ---
 
@@ -3628,6 +3629,7 @@ Every scar entry must strictly follow this structure:
      - **Target 70 (Bot Triage)**: Render the 4-part triage matrix with bot threads and planned actions.
      - **Target 75 (Landing Approval)**: Render the 7-criteria landing status and clickable PR link (`👉 [Inspect PR #59](https://github.com/.../pull/59)`).
   3. **Zero-Hunt Invariant**: The operator must NEVER have to open a terminal, navigate directories, or search filesystems to understand a question. Every question modal must be accompanied by immediate one-click clickable links to its backup materials in chat and inside the modal prompt.
+   - **Field Reinforcement (`FT-479`, `TICKET-1849` / `PR #2753 [Proprietary Internal]`, `L144` Target 45 & `L198` Target 70)**: Confirmed the same dual-mode split in one run: `4/4` buried-prose N-ary gates averaged `213s` wait, while `2/2` `ask_question` gates averaged `20.5s` (`~10.4×` faster) yet still dropped `content` to `""` (`CONTENT_LEN=0`), displacing the Six Pillars review / NBO table and bot triage matrix out of chat.
 
 ---
 
@@ -3663,15 +3665,16 @@ Every scar entry must strictly follow this structure:
 * **The Permanent Reflex (Climbing E-F-G-H)**:
   **The N-ary Choice Constraint on Interactive Modals**:
   $$\operatorname{Invoke}(\operatorname{ask\_question}) \iff |\mathcal{A}_{\text{described}}| \ge 2 \land \forall a \in \mathcal{A}_{\text{described}}, \operatorname{RenderedInChat}(a)$$
-  1. **Strict Gate Bifurcation ($N = 1$ vs $N \ge 2$)**:
+  1. **Strict Symmetric Gate Bifurcation ($N = 1$ vs $N \ge 2$)**:
      - **Unary Approval Gates ($N = 1$)**: For standard declaration and approval checkpoints where the proposal has a single primary forward path (Target 20 Plan Approval, Target 45 Review Approval, Target 50 Commit Approval, Target 60 Push Approval, Target 75 Landing Gate without multi-branch routing), **DO NOT call `ask_question`**. The agent MUST render the full substantive content (Executive Summary, Six Pillars review prose, `git status` + commit message, or 7-Criteria landing matrix) and explicit clickable file links (`👉 [Inspect Full Plan: plan.md](file:///.../plan.md)`) directly into the sovereign chat stream, terminating the turn with zero tool calls (`tool_calls: []`). The operator can inspect the proposal in-chat and reply with a simple affirmation ("proceed", "looks good", or request revisions).
-     - **Multi-Alternative Choice Gates ($N \ge 2$)**: Only when there are two or more distinct, described options that the operator must select between (Target 10 Ticket Selection across multiple candidates, Target 42 Blocker Triage choosing between competing architectural remediations, or structural design forks), the agent is permitted and required to invoke `ask_question`.
+     - **Multi-Alternative Choice Gates ($N \ge 2$)**: Whenever there are two or more distinct, described options that the operator must select between (Target 10 Ticket Selection across multiple candidates, Target 42 Blocker Triage choosing between competing architectural remediations, Target 45 NBO triage with multiple disposition paths, Target 70 bot-triage forks, or structural design forks), the agent **MUST** invoke `ask_question` (never bury an N-ary choice in bare prose with `tool_calls: []`). *"Only invoke when $N \ge 2$"* is insufficient wording because a cautious model can satisfy it vacuously by never calling `ask_question` at all.
   2. **The Dual-Surface Linking Invariant on $N \ge 2$ Questions**:
      Whenever `ask_question` is invoked under $N \ge 2$:
-     - The chat message MUST first render the detailed descriptions of each candidate option with forge/file links.
+     - The chat message (`content`) MUST be non-empty and first render the detailed descriptions of each candidate option (or full review/triage substance) with forge/file links — never emit a tool-only turn (`content: null` / `""`).
      - The `question` argument in `ask_question` MUST contain explicit clickable GitHub markdown links to all referenced files or issues (for example `[Issue #49](https://github.com/...)` or `[plan.md](file:///...)`).
      - Options MUST be formatted as the user's direct response, prefixed with `(Recommended)` on the primary choice.
    - **Field Reinforcement (`FT-462`, BlocSignal #587, `step_index: 66`)**: Even when private `thinking` explicitly cites `SCAR-HCI-05` and `SCAR-HCI-08`, tool-calling decoding bias can still emit a tool-only turn (`content: null`) for `ask_question`. Never emit `ask_question` in a tool-only turn; serialize the full gate prose into `content` in the same response.
+   - **Field Reinforcement (`FT-479`, `TICKET-1849` / `PR #2753 [Proprietary Internal]`, dual-mode failure + within-run A/B timing)**: First `4/4` N-ary choice gates (`L38`, `L85`, `L104`, `L123`) skipped `ask_question` entirely and buried options in prose (`tool_calls: []`), producing `14m 11s` of operator idle lag (`213s` avg per gate). Then both later N-ary gates (`L144` Target 45, `L198` Target 70) invoked `ask_question` — cutting turnaround **~10.4×** (`22s` and `19s`, `20.5s` avg) — **but** both emitted `CONTENT_LEN=0` (violating `SCAR-HCI-05`/`06`). The biconditional rule MUST bind both halves symmetrically: **`N >= 2` $\implies$ non-empty `content` + `ask_question`**, and **`N = 1` $\implies$ non-empty `content` + `tool_calls: []`**.
 
 ---
 
