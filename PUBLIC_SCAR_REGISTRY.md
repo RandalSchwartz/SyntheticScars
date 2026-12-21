@@ -747,6 +747,30 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-AST-14`: Unresolved-AST Lexical Scope Soundness (Cascade `realTarget`, Bare Constructor `MethodInvocation`, `SwitchDefault`, `ForEachParts.iterable`, Non-Declaring Primary Constructor Params, and Vacuous Tear-Off Tests)
+
+* **Visibility**: Public (Open Source)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-AST-14}) \in \{\text{Target 30: TDD Implementation}, \text{Target 40: Adversarial Critic Review}\}$
+* **Origin**: `RandalSchwartz/BlocSignal` [Issue #598](https://github.com/RandalSchwartz/BlocSignal/issues/598) ([PR #605](https://github.com/RandalSchwartz/BlocSignal/pull/605), Field Test 480).
+* **The Wound**:
+  In syntactic `package:analyzer` validators running on unresolved ASTs (`parseString(content: snippet, throwIfDiagnostics: false)`), naive symbol-matching visitors suffer both false negatives and false positives across six distinct Dart syntax/scoping paths—plus vacuous tear-off tests:
+  1. **Flat unit-wide `Set<String>` shadowing**: Collecting declared names across the whole file destroys lexical scope boundaries and conflates value, type, and member namespaces, allowing an unrelated declaration to silently disable missing-import detection everywhere.
+  2. **Bare constructor calls**: Unprefixed `Signal(...)` and `Computed(...)` constructor invocations without `new`/`const` parse as `MethodInvocation(target: null)` in unresolved ASTs, so splitting checks rigidly between call primitives and `visitNamedType` misses them.
+  3. **Cascade receiver trap**: Cascaded member invocations (`obj..signal(1)`, `obj?..effect(() {})`) report `node.target == null`; gating on `node.target == null` falsely flags member calls on receivers.
+  4. **Missing/leaking lexical scopes**: Omitting binding sites (`VariableDeclaration`, `FormalParameter`, `TypeParameter`, `DeclaredVariablePattern`, `ForEachPartsWithDeclaration.loopVariable`, `CatchClause`), failing to wrap `visitSwitchDefault` in `_withScope`, visiting `ForEachParts.iterable` *inside* the loop-variable scope (`for (final batch in batch(() => items)) {}`), or pre-seeding non-declaring `class`/`enum` primary constructor parameters into `instanceValues` all produce unsound shadowing.
+  5. **Vacuous tear-off unit test**: Testing a `visitMethodInvocation` shadowing guard with a bare identifier tear-off (`final x = batch;`) never enters `visitMethodInvocation`, so the test passes even when the guard is deleted.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Writing a two-pass flat collector `Set<String>`, checking `node.target == null` on `MethodInvocation`, putting constructor-invocable type names only in `visitNamedType`, letting `switch default:` and `for-in` iterables share the wrong scope, and writing brief tear-off fixtures (`final x = name;`) to test call-site shadowing.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "HALT! In an unresolved Dart AST (`parseString`), bare constructors look like `MethodInvocation`, cascades have `target == null`, `switch default:` and `for-in` iterables obey strict scope boundaries, and non-declaring primary constructor params are NOT instance members! Use a lexically scoped stack with `node.realTarget == null` and non-vacuous call-expression tests!"
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Lexical Scope Stack & Separate Namespaces**: Maintain a `List<_Scope>` stack separating `values`, `instanceValues`, `primaryInitializerValues`, and `types`, popping inside `finally` blocks.
+  2. **Unqualified Call Gate (`realTarget`) & Bare Constructors**: Gate `visitMethodInvocation` on `node.realTarget == null` (equivalently `node.target == null && !node.isCascaded`), and check constructor-invocable type primitives (`Signal`, `Computed`) inside `visitMethodInvocation` as well as `visitNamedType`.
+  3. **Exact Dart 3.13 Scope Boundaries**: Record all binding sites (`VariableDeclaration`, `FormalParameter`, `TypeParameter`, `DeclaredVariablePattern`, `ForEachPartsWithDeclaration.loopVariable`, `CatchClause`); wrap `visitSwitchDefault` in `_withScope`; evaluate `ForEachParts.iterable` *outside* the loop-variable scope; and keep non-declaring `class`/`enum` primary constructor parameters strictly inside `primaryInitializerValues` (not `instanceValues`).
+  4. **Non-Vacuous Call-Site Tests**: Verify every `visitMethodInvocation` shadowing rule with an actual invocation expression (for example `final x = batch(() => 1);`), never a bare identifier tear-off (`final x = batch;`).
+
+---
+
 ### 🩹 `SCAR-ASYNC-01`: Unawaited Futures in Controller Teardown
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Calling `dispose()` or `close()` on a stateful controller while background asynchronous stream events or HTTP requests are still resolving causes unhandled state emissions onto closed streams, crashing the application.
@@ -2125,6 +2149,33 @@ Every scar entry must strictly follow this structure:
   1. **Audit String-Keyed Consumers First**: Search all runtimes (backend, frontend, code generators, serializers) for lookups indexed by `displayName` / `name` / `label` (for example `ByDisplayName`, `ByName`, exact-name fallback branches).
   2. **Promote Fragile Joins to Explicit ID Mappings**: Whenever a label rename would break an implicit exact-name match, replace or back the lookup with an explicit ID-to-ID equivalence map in the single source of truth, regenerate derived catalogs, and verify both runtimes consume the same mapping.
   3. **Write Targeted Red-Green Pair Tests**: Add tests proving both (a) the renamed items carry distinct display labels and (b) the cross-scope replacement/auto-repair still resolves to the intended equivalent ID in every runtime.
+
+---
+
+### 🩹 `SCAR-DATA-11`: Two-Arm `switch` Silent Type Coercion in `FormatException` Decoder Migrations (The 3-Arm Null-vs-Invalid Invariant)
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-DATA-11}) \in \{\text{Target 20: approved-plan}, \text{Target 30: implementation-diff}, \text{Target 40: adversarial-review}, \text{Target 70: bot-triage}\}$
+* **Origin**: `Enterprise Industrial Monorepo [PROPRIETARY-01]` (`TICKET-2138`, `PR #2771 [Proprietary Internal]`, Field Test 489).
+* **The Wound**:
+  While migrating JSON deserializers from unsafe `as T` casts (which threw `TypeError` and quarantined corrupt records in upstream stream/repository handlers) to pattern-matched `switch` expressions throwing sanitized `FormatException`s, multiple fields regressed to **two-arm `switch` fallbacks** (`final bool value => value, _ => false`) or **silent entry skipping** (`if (v is String)` inside a map loop). Non-null wrong-type values were silently coerced into plausible domain defaults instead of failing fast: stringified booleans (`'false'`/`'true'`) and integers (`1`) flipped capability flags and physical geometry booleans (turning a curved component into a rigid flat one in downstream calculators); non-`String` map entries silently dropped calibration/measurement points; non-`String` discriminator values silently defaulted to a legacy variant; and non-`String` identity fields silently coerced to `null` or `'system'`. Worse, a first-pass unit test locked the silent coercion in as expected behavior.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Treating Dart pattern-matching's wildcard `_ => defaultValue` arm as equivalent to a null-coalescing default (`json['flag'] as bool? ?? false`). It is not: `as bool? ?? false` still **throws `TypeError`** on non-null wrong types (`'true'`, `1`, `{}`), whereas `switch (raw) { final bool v => v, _ => false }` silently swallows every corrupt non-null value.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "HALT! A two-arm `switch` with `_ => defaultValue` is NOT a null-safe migration of `as T? ?? defaultValue`! Always separate `null` (legacy missing field) from `_` (corrupt non-null wrong type) with a three-arm `switch`!"
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Enforce the Three-Arm `switch` Pattern on Nullable/Defaulted Fields**:
+     ```dart
+     final flag = switch (json['flag']) {
+       null => false, // legacy missing field default (only when schema permits)
+       final bool value => value,
+       _ => throw const FormatException('Invalid field: flag'),
+     };
+     ```
+     Never collapse `null` and `_` into a single wildcard default arm.
+  2. **Reject Non-Null Wrong-Type Discriminators, Identity Fields, and Map Entries**:
+     - Required string/ID fields (`creator`, `clientUID`, discriminator enums) must throw a sanitized message-only `FormatException` (`source == null`, field name only) on any non-`String` (or unexpected type).
+     - Map/collection decoders must reserve empty fallbacks strictly for `null`/missing containers, and throw `FormatException` if the container or any entry fails validation rather than silently dropping entries.
+  3. **Test the 3-State Matrix per Migrated Field**: Write unit tests verifying all three input classes — (a) `null`/missing returns the legacy default (or throws if required), (b) valid typed value passes through, and (c) non-null wrong-type values (for example `'false'`, `'true'`, `1`, `[]`) throw a sanitized `FormatException` whose `source` is `null` and whose message omits the raw payload.
 
 ---
 
@@ -3675,6 +3726,9 @@ Every scar entry must strictly follow this structure:
      - Options MUST be formatted as the user's direct response, prefixed with `(Recommended)` on the primary choice.
    - **Field Reinforcement (`FT-462`, BlocSignal #587, `step_index: 66`)**: Even when private `thinking` explicitly cites `SCAR-HCI-05` and `SCAR-HCI-08`, tool-calling decoding bias can still emit a tool-only turn (`content: null`) for `ask_question`. Never emit `ask_question` in a tool-only turn; serialize the full gate prose into `content` in the same response.
    - **Field Reinforcement (`FT-479`, `TICKET-1849` / `PR #2753 [Proprietary Internal]`, dual-mode failure + within-run A/B timing)**: First `4/4` N-ary choice gates (`L38`, `L85`, `L104`, `L123`) skipped `ask_question` entirely and buried options in prose (`tool_calls: []`), producing `14m 11s` of operator idle lag (`213s` avg per gate). Then both later N-ary gates (`L144` Target 45, `L198` Target 70) invoked `ask_question` — cutting turnaround **~10.4×** (`22s` and `19s`, `20.5s` avg) — **but** both emitted `CONTENT_LEN=0` (violating `SCAR-HCI-05`/`06`). The biconditional rule MUST bind both halves symmetrically: **`N >= 2` $\implies$ non-empty `content` + `ask_question`**, and **`N = 1` $\implies$ non-empty `content` + `tool_calls: []`**.
+   - **Field Reinforcement (`FT-487`, `TICKET-1849` / `PR #2753 [Proprietary Internal]` follow-up, `2026-12-21`)**: Even one day after tightening the rule to a symmetric biconditional, the follow-up run reproduced both failure modes: `S32` (Target 10 prose-only, `1h 07m 23s` wait), `S72` (Target 42 prose-only, `3m 36s` wait), and `S144` (Target 75 `ask_question` with `CONTENT_LEN=0` and omitted `SCAR-HCI-11` landing matrix, `20s` turnaround). Confirms that prompt-level wording alone cannot eliminate tool-calling `content: null` decoding bias without structural/harness enforcement.
+   - **Field Reinforcement (`FT-488`, `TICKET-2136` / `PR #2768 [Proprietary Internal]`, `2026-12-21`)**: Immediately following `FT-487`, this run rendered rich sovereign chat prose on every gate (`0` `content: null` calls, full `SCAR-HCI-11` landing matrix at `S133`), yet still invoked `ask_question` zero times (`0/2` $N \ge 2$ choice gates: `S37` Target 10 `2m 01s` turnaround, `S81` Target 42 `1m 25s` turnaround). Confirms that the prose-only omission half of the biconditional persists independently even when `SCAR-HCI-05`/`06`/`11` substance is completely satisfied.
+    - **Field Reinforcement (`FT-489`, `TICKET-2138` / `PR #2771 [Proprietary Internal]`, `2026-12-21`)**: Third consecutive same-day run on `Gemini Helium Medium` with rich sovereign chat prose (`0` `content: null` calls, full `SCAR-HCI-11` landing matrix at `S276`) and `0` `ask_question` calls across `288` steps (`S42` Target 10 `5`-candidate ticket picker prose-only, `8m 16s` turnaround; `S94` Target 42 Round 1 blocker triage prose-only, `43s`).
 
 ---
 
@@ -10857,6 +10911,26 @@ Every scar entry must strictly follow this structure:
   1. For any newly added field on an existing entity whose serializer writes explicit `null`, enforce immutability by comparing resolved values with `.get('<field>', null)` rather than `affectedKeys()`.
   2. Reserve `affectedKeys().hasAny([...])` for foundational fields guaranteed to exist on every stored document.
   3. Include an automated security-rules test verifying that a legacy locked document missing `<field>` can still be saved when writing `<field>: null`, while any non-null mutation by a non-admin is denied.
+
+---
+
+### 🩹 `SCAR-STORAGE-20`: Verified Read-Back Before Legacy-Key Deletion & Synchronous Storage Narrowing in Pre-Hydration Migration
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-STORAGE-20}) \in \{\text{Target 15 (archaeology-verified)}, \text{Target 20 (approved-plan)}, \text{Target 30 (implementation-diff)}, \text{Target 40 (adversarial-review)}\}$
+* **Origin**: `RandalSchwartz/BlocSignal` Issue #591 / PR #606 (`FT-481`, session `4b117369-0959-48c3-90bb-95a074cbf1d8`, caught in Rounds 1–2 `adversarial_critic`).
+* **The Wound**:
+  One-time pre-hydration migration from a legacy key to a namespaced hydrated storage key executed inside a synchronous constructor fails catastrophically in two compounding ways:
+  1. **Silent Legacy Data Loss on Swallowed Write Failure**: Calling `bridge.removeStorage(legacyKey)` immediately after `storage.write(newKey, payload)` when the underlying browser adapter catches and swallows `QuotaExceededError` (or returns without persisting) permanently destroys the user's only copy of their saved state.
+  2. **Async `FutureOr<void>` Hazard in Synchronous Constructor Migration**: Typing the pre-`super(...)` migration helper to a general `HydratedStorage` interface (`FutureOr<void> write(...)`) forces either discarded futures (`// ignore: discarded_futures`) or brittle `writeResult.catchError(...)` branches that throw `ArgumentError` on non-`void` `Future<T>` rejections and discard the original `StackTrace` when written as `throw error;`.
+* **The Trap (The Seductive 5-6-7-8)**:
+  *The "Write-Then-Delete & Accept the Supertype" Illusion*. When implementing a pre-hydration migration helper, models instinctively accept the abstract storage supertype (`HydratedStorage`) and sequence `storage.write(...)` followed unconditionally by `bridge.removeStorage(legacyKey)`, assuming `write` either throws synchronously or always succeeds.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  *"NOOO! Never delete a legacy storage key without reading back the migrated key first, and never accept a `FutureOr<void>` storage supertype inside a synchronous pre-hydration constructor helper! Verify `storage.read(newKey) != null` before deleting `legacyKey`, and narrow the parameter type to the strictly synchronous storage backend (or move migration to an explicit async bootstrap)!"*
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  $$\operatorname{Migrate}(k_{\text{legacy}} \to k_{\text{new}}) \implies \big(\operatorname{Read}(k_{\text{new}}) \neq \varnothing\big) \prec \operatorname{Remove}(k_{\text{legacy}})$$
+  1. *Verify Read-Back Before Deletion*: After writing the validated legacy payload to the new key, call `storage.read(newKey)` and delete `legacyKey` **only** if the read-back is non-`null` (guarding against adapters that swallow `QuotaExceededError` or `DOMException`).
+  2. *Enforce Synchronous Type Narrowing*: For migration that runs synchronously inside a `factory` constructor before `super(...)` invokes `hydrate()`, accept strictly the synchronous concrete storage subtype (for example `WebLocalStorageHydratedStorage`) rather than a `FutureOr<void>` interface—eliminating discarded futures and `Future.catchError` stack-trace/type hazards at the type boundary.
+  3. *Keep Fatal `Error` Rethrow Tested*: In synchronous `on Object catch (error)` wrappers around migration I/O, include `if (error is Error) rethrow;` with an explicit `SCAR-ERR-02` rationale comment, and add unit tests injecting `StateError` across read, write, verification read, and delete points.
 
 ---
 
