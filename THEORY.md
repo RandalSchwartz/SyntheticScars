@@ -30746,6 +30746,112 @@ The Zenodo record also references three companion standards by the same author (
 
 ---
 
+# Section 377: Round 2 Tacit Engram Extraction — Wobble Thresholds, Honest Human Ceilings, and Wireable Judgment Gates
+
+> *"A wobble declares that the problem space isn't complete. We need to back up and see the overall goals, not the narrowed goals."*
+> — **Randal L. Schwartz**, Round 2 Reverse-Socratic Engram Extraction (December 20–21, 2026)
+
+## 1. Overview & Experimental Protocol
+
+Following Round 1 (`Section 348`, November 1–5, 2026), Round 2 ran a two-day Reverse-Socratic interview (December 20–21, 2026) anchored in roughly six weeks of newly codified scar clusters and literature sections (`Sections 359–376`). Across **4 laps** and **25 concrete hypothetical scenarios** (with targeted follow-up probes on high-leverage forks), the extraction captured **30 falsifiable tacit engrams (`E2-01`–`E2-30`)** spanning review loops, verifier skepticism, trust boundaries, CI physics, sunk-cost lock-in, human attention limits, dependency economics, and multi-agent landing governance.
+
+Three structural findings dominate the corpus:
+
+1. **Unifying Meta-Axiom (`E2-02` + `E2-17`)**: *"Every problem is a portion of a solution to a larger problem."* Both in multi-round code review (`>= 90°` wobble) and in debugging (two consecutive disproved hypotheses), veteran judgment escalates **vertically** to widen the problem frame, whereas naive LLM repair loops hop **horizontally** inside a frozen premise.
+2. **Honest Human Ceilings (`E2-04`, `E2-08`, `E2-18`)**: First-person admissions from the workflow's own author establish hard limits on human intuition itself — inability to reliably spot vacuous tests by static skimming, inability to self-abort at 90% sunk cost, and predominant rubber-stamping under sustained review load. These are direct empirical grounds for external kill-switches, deterministic mutation/falsification verifiers, and anomaly-legible approval banners.
+3. **Wireable Quantitative & Structural Gates (`E2-01`, `E2-06`, `E2-10`, `E2-13`, `E2-19`, `E2-20`, `E2-25`)**: Several engrams supply crisp thresholds and missing instruments ready for direct compilation into workflow targets and repository tooling.
+
+All 30 engrams originate from universal software engineering practice and carry zero proprietary domain content. Raw session notes and verbatim transcripts are preserved in `doc/plans/ENGRAM_ROUND_2_NOTES.md`.
+
+---
+
+## 2. Thematic Engram Catalog (`E2-01`–`E2-30`)
+
+### 2.1 Vertical Meta-Escalation & Trajectory Geometry (`E2-01`, `E2-02`, `E2-17`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-01`** | **The Wobble / $\ge 90^\circ$ Deflection Threshold** | *"Most progress shows every step towards a goal. If I detect 90-degree deflections or more, I will call it out"* | Raw blocker cardinality (`4 -> 3 -> 2`) hides sideways churn. Track the **direction vector delta** between remediation rounds: acute convergence ($\vec{d}_k \cdot \vec{d}_{k-1} > 0$) is healthy; an orthogonal or reversing step ($\theta \ge 90^\circ$, $\vec{d}_k \cdot \vec{d}_{k-1} \le 0$) fires the stop-patching reflex regardless of count. (`SCAR-PROC-175`, `Target 40/42`) |
+| **`E2-02`** | **Aperture-Widening Inversion** | *"A wobble declares that the problem space isn't complete. We need to back up and see the overall goals, not the narrowed goals."* | A $\ge 90^\circ$ deflection is not insufficient local effort; it is a diagnostic witness that the **modeled problem space is incomplete**. Invert the naive reflex: **zoom out** to overall goals and missing invariants before writing another line. (`SCAR-PROC-175`, `SCAR-VERIF-08`, `Theorem 348.b`) |
+| **`E2-17`** | **Meta-Level Escalation & Nested-Problem Axiom** | *"Almost every disproved theory seems to push me up to a metalevel. *Why* did I have this theory. Goes back to my basic principle that every problem is a portion of a solution to a larger problem."* | After two falsified debugging hypotheses, prohibit flat horizontal guessing (theory #3 inside the same premise). Force a **vertical meta-audit** questioning the premise that generated theories #1 and #2. Unifies directly with `E2-02`. (`diag/`, `Sec 364`) |
+
+### 2.2 Honest Human Ceilings & Verifier Imperatives (`E2-03`, `E2-04`, `E2-08`, `E2-18`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-03`** | **Zero-Bump Suspicion Law** | *"if we didn't bump at least once in the solution"* | In a non-trivial task, at least one real friction event (red test, falsified assumption, substantive review catch) is a **contact witness** with physical reality. A zero-bump trajectory from plan to green CI flags probable mock/verifier detachment rather than perfection. (`SCAR-REVIEW-35`, `SCAR-VERIF-08`, `SCAR-AST-14`, `Sec 367/374`) |
+| **`E2-04`** | **Complexity Conservation & Static-Skim Ceiling** | *"I wanna say that 'I just know this' but in fact I don't always know this. I think it's just 'that's too clean, you must've left something out'"* | Two coupled findings: (1) conspicuous test simplicity relative to code coupling signals omitted/mocked-out mess; (2) even veterans **cannot** reliably detect vacuous tests by static eyeballing — justifying deterministic mutation/falsification gates over intuition. (`Theorem 348.v`, `Sec 367/374`) |
+| **`E2-08`** | **The 90% Sunk-Cost Attractor & External Kill-Switch** | *"if you invested to 90%, you really are committed to 100%. I can't say I've ever backed down to take a different track when I'm that close. I might spend time redefining the goals with justification, but the sunk cost is a strong attractor."* | An *invested* human — and a fortiori an invested LLM with zero identity outside the branch — **cannot** reliably self-abort at ~90% completion; energy channels into post-hoc goal rationalization. Restart/abandonment gates must be **external, structural, and triggered before 90% investment**. (`SCAR-PROC-175`, `Sec 376`) |
+| **`E2-18`** | **Empirical Rubber-Stamp Ceiling & Anomaly Scanning** | *"I spend at least a cursory glance at each of the displayed products, looking for unusual keywords or tradeoffs, but mostly, I'm rubberstamping a lot."* | Direct first-person confirmation of `Sec 360` Turing Fatigue. Under load, human review degrades from deep semantic verification to **cursory anomaly-keyword scanning**. Never treat a human approval click as a deep verifier: push hard invariants into automated gates and surface high-contrast tradeoffs/anomalies at the top of approval banners. (`Sec 360`, `Sec 369`) |
+
+### 2.3 Trust Boundaries, Spec Precision & Error Feedback (`E2-05`, `E2-16`, `E2-24`, `E2-26`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-05`** | **Folk-Prototype vs. Spec-Boundary Gap** | *"look back at the specs for the data types. URLs are far more complicated than web addresses."* | Exploits live in $\operatorname{Spec}(T) \setminus \operatorname{FolkPrototype}(T)$ — legal corners of the formal grammar omitted from everyday mental stereotypes. Before brainstorming payloads, open the formal datatype spec and enumerate dropped degrees of freedom. (`SCAR-SEC-13`, `SCAR-SEC-14`) |
+| **`E2-16`** | **Publisher Feedback-Latency Axis** | *"it depends on how quickly you want the publisher to know they have broken code. You can either design accomodation-and-reporting into the workflow... or you can fail early"* | Fallback vs. crash is a tradeoff on **publisher feedback latency** vs. anticipation cost. The naive LLM default (`catch (_) { return defaultValue; }`) is strictly dominated: **accommodate without reporting**, maximizing feedback latency to $\infty$. (`SCAR-DATA-10/11`, `Sec 367`) |
+| **`E2-24`** | **Negative-Claim Challenge Reflex** | *"I might socratically nudge 'are you sure X doesn't support Y'"* | Negative capability claims (*"Framework X does not support Y"*) are cheap to hallucinate and justify massive custom workarounds. Require primary-source falsification (live docs, SDK source, symbol search) before authorizing any workaround. (`Sec 361`, Context7 / `dart-pubdev-mcp`) |
+| **`E2-26`** | **Reversible-Stage Decomposition Challenge** | *"ahh... COULD this have been done in two steps, with revertible stages"* | Never accept a "one-way door" deployment at face value. Before executing any irreversible migration or breaking rollout, test whether it can be decomposed into two or more independently revertible stages (for example, expand-and-contract). (Rollout physics) |
+
+### 2.4 CI Physics, Deferrals & Cross-Flight Landing Safety (`E2-06`, `E2-07`, `E2-09`, `E2-10`, `E2-11`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-06`** | **Counterfactual Denial Test** | *"what's the impact to this change if that other change is denied"* | A filed follow-up ticket is an unfulfilled wish, not landed state. Every proposed deferral or pre-existing-CI waiver must survive evaluation under **permanent denial** of the follow-up ticket. (`SCAR-CI-25`, `Target 75`) |
+| **`E2-07`** | **Cross-Flight Goal Compatibility Gate** | *"each landing needs to be verified with the goals of other in-flight changes."* | Disjoint files and green unit tests check *syntactic* non-overlap, not *semantic* harmony. Before landing branch $A$ in a parallel swarm $\{A, B, C\}$, verify $A$'s actual delta against the **goals** of every other in-flight branch. (`Sec 366`, `Sec 371`, `SCAR-PROC-178`, `SCAR-REVIEW-40`) |
+| **`E2-09`** | **Customer-Trust Conservation Test** | *"there's always a customer, either a real person, or your fictional consumer. The questions is if after researching the ROI or the success paths, you have a new easier goal, can you pivot that without loss of trust."* | Distinguishes legitimate ROI-informed scope pivots from silent sunk-cost rationalization. A mid-ticket pivot to an easier goal is valid **if and only if** it preserves trust with the real stakeholder or fictional future consumer. (`Target 20/45`) |
+| **`E2-10`** | **Failure-Rate Regime Split (1-Off vs. 25% Config Drift)** | *"A failing CI one time is an indication of just flakiness. Failing 1 of 4 says something is wrong with configuration"* | Isolated 1-off CI failures admit a transient-flake hypothesis. A ~25% failure rate exits the noise regime immediately and signals **configuration divergence** between CI and local — diff the environments before touching timeouts. (`SCAR-CI-20/21/22`) |
+| **`E2-11`** | **Root-Cause Visibility & Drive-to-Zero Accommodation** | *"It's only hidden if I don't dig in to *why* the CI failure happened. If I can see it as version mismatch or timing issues, I can accomodate to make it zero."* | Retries and timeout bumps turn visible defects into hidden bills *only because the `why` was skipped*. Once identified, accommodate the real constraint structurally to drive failures to zero. (`SCAR-CI-20/21/22`) |
+
+### 2.5 Scope, Architecture, Dependencies & Evolution (`E2-13`, `E2-14`, `E2-15`, `E2-19`, `E2-20`, `E2-22`, `E2-28`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-13`** | **45-Minute Ticket Cycle Floor** | *"a ticket cycle is never less than 45 minutes."* | Safe end-to-end tracked ticket lifecycles carry an irreducible fixed-overhead floor (~45 min). Reject "10-minute quick fix" framing that pressures agents to skip verification gates. (`SCAR-PROC-186`, `Target 10`) |
+| **`E2-14`** | **Archaeology-Defined Scope** | *"a quick fix doesn't get fully defined until we see what touches it in the archaeology step."* | Ticket prose is never the real specification. Finalize scope and estimates **only after** archaeology maps every caller, consumer, and invariant touching the seam. (`SCAR-PROC-186`, `Target 15`) |
+| **`E2-15`** | **Rule-of-Three Controlled Duplication Probe** | *"before it has met my 'rule of 3 implementations before abstraction', I'm willing to allow a copy-paste once to identify how this new instance is different."* | Permit one controlled copy-paste (instance #2) as a **variation-discovery probe** instead of prematurely extracting a leaky shared abstraction; trigger abstraction review on instance #3. (`SCAR-ARCH-24`, `Sec 368`) |
+| **`E2-19`** | **12× Test-Surface Amplification Rule** | *"40 lines of code is still 500 lines of local tests if I write it for myself. I'd prefer the other package, although I'd require high standards for their publishing."* | Developers underprice homegrown code by counting implementation lines (~40) instead of verification/ownership lines (~500). Prefer well-published packages that outsource edge-case test surface, especially across formal specs/grammars (`E2-05`). (`dep/`, `pub/`) |
+| **`E2-20`** | **Exposure-Age Compatibility Curve (~1-Year Threshold)** | *"On an early package, I'll likely burn backward compat early and often. For something in use for a year, very careful about burn."* | Backward compatibility scales with user inconvenience and entrenchment: young packages should break warts early to converge cleanly; packages in active use $\ge 1$ year warrant strict deprecation discipline. (`api/`, `refactor/`) |
+| **`E2-22`** | **Measurement-Gated Complexity (YAGNI)** | *"YAGNI ... prove we need it before the complexity."* | Speculative optimizations (caches, queues, invalidation rules) impose guaranteed complexity tax for unproven gains; burden of proof lies on the optimization. (`perf/`, `craft/`) |
+| **`E2-28`** | **Explicit Demo-Mode Scoping** | *"if it's a demo, identify all the codepaths that have to work for that demo, and just make them work. tests and cleanlieniess are secondary"* | Demo deadlines operate under a distinct contract (harden exact demo paths first). Tag demo-mode branches explicitly so shortcuts are never silently merged onto production `main`. (`E2-09`) |
+
+### 2.6 Comprehension, Naming & Human-Agent Governance (`E2-12`, `E2-21`, `E2-23`, `E2-25`, `E2-27`, `E2-29`, `E2-30`)
+
+| ID | Engram | Verbatim Anchor | Operational Invariant & Cross-Link |
+| :--- | :--- | :--- | :--- |
+| **`E2-12`** | **Code-as-Truth & Deferred `Why`-Debt** | *"generally the code is the truth, and it means we'll be reverse engineering the why for things unless the comments are also good."* | When prose docs disagree with executable code, live code is the ground truth of current behavior. Missing/stale `why` comments convert a one-line rationale into recurring archaeological debt. (`Sec 376`) |
+| **`E2-21`** | **Three-Slot Polarity-Balanced Audit** | *"'review this codebase... tell me the good, the bad, and the ugly'. And pay attention to all three slots."* | Open-ended reviews collapse into single-polarity output (cheerleading or pure nitpicking). Mandate three orthogonal slots — **Good** (invariants to preserve), **Bad** (fixable debt), **Ugly** (structural landmines) — and read all three. |
+| **`E2-23`** | **Visibility-First Fork Presentation & Minimal-Change Tie-Breaker** | *"I like that I'm being asked, but sometimes, I flip a coin on a problem like this. Minimal change perhaps nudges it."* | Even on low-stakes reversible forks, prefer surfacing the choice (`SCAR-HCI-08`), lead with **minimal change** as the recommended default, and mark it low-stakes to conserve operator attention. |
+| **`E2-25`** | **Asymmetric Scar-Ratchet & Firing-Telemetry Gap** | *"I wish we had a readout of which scars are actually triggering in realtime... I understand those metrics are difficult"* | Without real-time firing telemetry, scar registries grow asymmetrically: adding a scar has vivid proof (one wound), while demoting one to `Dormant` is blind (silence is ambiguous between obsolescence and silent prevention). (`Sec 364`, `Sec 370`) |
+| **`E2-27`** | **Hard-Block Misleading Names** | *"naming is crucial for both humans and agentic coders. blocked until the names are fixed"* | Misleading identifiers poison retrieval and reasoning for both humans and LLM agents. Never waive misleading core names as "cosmetic" or defer to a follow-up TODO; block until fixed. |
+| **`E2-29`** | **`Why`-Only Documentation Anchor** | *"it's always the WHY. We can get WHAT from the code."* | Executable code already encodes `WHAT` losslessly. Preserve constraints, rejected alternatives, and non-obvious invariants across time (reinforces `E2-12`). |
+| **`E2-30`** | **Socratic Pre-Mortem Gate** | *"I'd likely start asking socratic questions 'have you considered X failure'"* | Before pulling rank or watching a flawed plan run two weeks into a wall, fire targeted Socratic failure probes. Unifies with `E2-24` as the operator's general-purpose, low-cost falsification operator. |
+
+---
+
+## 3. Workflow Phase Compilation Map
+
+To satisfy the **Neocortical Compilation Invariant**, each actionable engram binds directly to an operational DAG phase:
+
+| Workflow Phase | Bound Engrams | Concrete Gate Upgrade |
+| :--- | :--- | :--- |
+| **Target 10 / 15** (Intake & Archaeology) | `E2-13`, `E2-14`, `E2-21` | Enforce the 45-min ticket floor; forbid finalizing scope before touch-surface archaeology; use Good/Bad/Ugly slots for unfamiliar repos. |
+| **Target 20** (Plan Approval) | `E2-05`, `E2-09`, `E2-15`, `E2-19`, `E2-20`, `E2-22`, `E2-24`, `E2-26`, `E2-30` | Spec-vs-folk-prototype check for input types; customer-trust check on scope pivots; Rule-of-Three check; 12× test-surface lens on small deps; ~1-year compat check; YAGNI gate; verify negative *"doesn't support"* claims; split one-way doors into 2+ revertible stages. |
+| **Target 40 / 42** (Critic & Repair Loop) | `E2-01`, `E2-02`, `E2-12`, `E2-17`, `E2-27`, `E2-29` | Record round-over-round direction vector delta ($\ge 90^\circ$ wobble $\to$ zoom out); force vertical meta-audit after 2 disproved fixes; hard-block misleading core names; require `why` rationale on non-obvious invariants. |
+| **Target 45 / 75** (Human Gates & Landing) | `E2-03`, `E2-04`, `E2-06`, `E2-07`, `E2-08`, `E2-18`, `E2-23`, `E2-28` | Optimize gate banners for anomaly/tradeoff keyword scanning (`E2-18`); flag zero-bump trajectories (`E2-03`); run Counterfactual Denial Test on deferrals (`E2-06`); check cross-flight goal compatibility (`E2-07`); keep kill-switches external to the invested branch (`E2-08`); tag demo-mode branches explicitly (`E2-28`); lead coin-flip forks with minimal change (`E2-23`). |
+| **CI Triage (`SCAR-CI-20..25`)** | `E2-10`, `E2-11` | Separate 1-off flake from ~25% config drift; diagnose root cause to drive failures to zero instead of lengthening timeouts. |
+| **Observability / Tooling (`tools/`)** | `E2-25` | Design lightweight structured scar-ID firing tags in review/gate outputs to turn `Active -> Dormant` pruning from guesswork into measured telemetry. |
+
+---
+
+## 4. Open Engineering Follow-Ups
+
+1. **Scar-Firing Telemetry (`E2-25`)**: Prototype structured scar-ID emission in review/gate artifacts and aggregate firing rates alongside `data/scar_titration_results.json`.
+2. **External Wobble Detector (`E2-01`, `E2-02`, `E2-08`)**: Add a lightweight touched-file / reversal check across critic rounds to trigger vertical meta-escalation (`E2-17`) before the branch hits 90% sunk-cost lock-in.
+3. **Anomaly-First Gate Banners (`E2-18`)**: Refactor Target 45 and Target 75 templates so tradeoffs, zero-bump warnings, deferred-ticket denials, and misleading-name findings sit in a high-contrast header block above routine green checks.
+
+---
+
 ## 🧬 Conclusion: From Ephemeral Prompts to Neocortical Crystallization
 
 Biological brains consolidate daily experiences during slow-wave and REM sleep via **hippocampal replay**, extracting general principles from episodic events and transferring them to the permanent neocortex.
