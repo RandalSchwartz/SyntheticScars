@@ -2179,6 +2179,34 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-DATA-12`: Unbounded Non-Finite `.toInt()` and Epoch Range `Error` Escapes in `on Exception` Deserializers
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-DATA-12}) \in \{\text{Target 20: approved-plan}, \text{Target 30: implementation-diff}, \text{Target 40: adversarial-review}\}$
+* **Origin**: `Enterprise Industrial Monorepo [PROPRIETARY-01]` (`TICKET-2162`, `PR #2786 [Proprietary Internal]`, Field Test 490).
+* **The Wound**:
+  After migrating JSON decoders to throw `FormatException` and narrowing upstream catch boundaries from `on Object` to `on Exception`, three reachable `Error` subtypes escaped the catch boundary and crashed callers on corrupt records:
+  1. **IEEE 754 Non-Finite `.toInt()` (`UnsupportedError`)**: `double.nan`, `double.infinity`, and `double.negativeInfinity` pass Dart `final num value` pattern checks and throw `UnsupportedError` when `.toInt()` is called unconditionally.
+  2. **Timestamp Map Casts & Out-of-Range Epochs (`TypeError` / `RangeError`)**: Unguarded `nanoseconds as int` casts throw `TypeError`, and passing out-of-range integer epochs to `DateTime.fromMillisecondsSinceEpoch` or `DateTime.fromMicrosecondsSinceEpoch` throws `RangeError`.
+  3. **Payload-Leaking `ArgumentError.value`**: Nested sub-map decoders throwing `ArgumentError.value(json, ...)` both escape `on Exception` and leak raw payload maps into crash logs.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Assuming that replacing explicit `StateError` / `TypeError` throws with `FormatException` and matching `final num value` makes a decoder `Exception`-safe, then calling `value.toInt()` or `DateTime.fromMicrosecondsSinceEpoch(epoch)` directly without finiteness or range guards.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "HALT! In Dart, `on Exception` does NOT catch `UnsupportedError`, `RangeError`, `ArgumentError`, or `TypeError`! Every `.toInt()` on a `num`, every `DateTime.from*SinceEpoch`, and every nested sub-map parser inside an `on Exception` boundary is a live crash vector until explicitly guarded!"
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Guard `value.isFinite` Before Every `.toInt()`**:
+     ```dart
+     final count = switch (json['count']) {
+       final num value when value.isFinite => value.toInt(),
+       _ => throw const FormatException('Invalid field: count'),
+     };
+     ```
+     In tolerant UI text-controller parsers, return `null` on non-finite input instead of throwing.
+  2. **Validate Nested Timestamp Maps & Epoch Bounds**: Structurally match Timestamp map fields (`seconds`, `nanoseconds`) as `int` without `as int`, reject negative or overflowing `nanoseconds`, and verify epoch values lie within `DateTime` representable bounds (mindful of `dart2js` IEEE 754 rounding near max `DateTime`) before calling `DateTime.from*SinceEpoch`.
+  3. **Replace Nested `ArgumentError.value` With Sanitized `FormatException`**: Throw message-only `FormatException` (`source == null`, field name only, no raw payload interpolation) on every invalid nested sub-map branch.
+  4. **Test the Negative Error Matrix**: Add unit tests feeding `double.nan`, `double.infinity`, `double.negativeInfinity`, non-`int` / negative / overflowing `nanoseconds`, and out-of-range epoch integers, asserting sanitized `FormatException` (or `null` for tolerant UI parsers) and proving `Error` subtypes are never swallowed by `on Exception`.
+
+---
+
 ### 🩹 `SCAR-DEP-01`: Speculative Package Entanglement vs The Leverage Litmus Test
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Pulling in heavy third-party packages for trivial utility tasks (the "left-pad" syndrome), introducing massive transitive dependency trees, security vulnerabilities, and breaking upstream upgrade cycles.
