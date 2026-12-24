@@ -8043,6 +8043,22 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-PROC-209`: Mode-Asymmetric Reference Read Skip (`99_next_action.md` Template Drift in Mode A)
+
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-PROC-209}) \in \{\text{Target 10: ticket-assigned}\}$ (both Mode A and Mode B)
+* **Origin**: `RandalSchwartz/Scars` `#131` (`PR #133`, `FT-496`) — observed directly by operator comparing Mode B (ticket choices) vs. Mode A (explicit ticket number in prompt).
+* **The Wound**:
+  When invoked with an explicit ticket number in the prompt (Mode A), the agent skips reading `references/01_intake_and_mode_b_quiescence.md`, never loads the verbatim `99_next_action.md` Live Memento Readerboard template, and improvises a stripped-down sidebar (omitting `classDef done/active/gate/pending` color classes, the Telemetry Table, clickable Ticket/PR header links, `Commitment State`, and `Target 00..90` prerequisite-colon rows).
+* **The Trap (The Seductive 5-6-7-8)**:
+  *"The operator already named Ticket #131 and I already ran `gh issue view 131`, so I do not need the Mode B intake reference manual—I already know what `99_next_action.md` looks like from `SKILL.md`."*
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  "STOP! Co-locating the canonical `99_next_action.md` template inside a reference file titled `*_mode_b_quiescence.md` induces Mode A callers to skip reading it. Never initialize `<brain>/state/99_next_action.md` from memory or from `SKILL.md` alone."
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  Before calling `write_file` on `<brain>/state/99_next_action.md` at Target 10 Step 3—in **both Mode A and Mode B**, even when the operator named a specific ticket or PR in the prompt—execute `read_file` on `references/01_intake_and_mode_b_quiescence.md` and copy the verbatim 5-section template (`Header/Metadata`, `Telemetry Table`, `Phase-Stacked Mermaid flowchart TD with classDef done/active/gate/pending and P1/P2/P3 subgraphs`, and `Target 00..90` prerequisite-colon checklist).
+
+---
+
 ### 🩹 `SCAR-PUB-01`: The Premature Publication Reflex & Ghost API Announcement Trap (The Cart-Before-the-Horse Release Invariant)
 * **Visibility**: Public (Open Source)
 * **The Wound**: An agent or developer generates public documentation, a technical article, or a social media promotional campaign for an unreleased or unimplemented feature, immediately queuing it for public distribution (for example piping markdown to the system clipboard via `pbcopy` or executing live publishing scripts). External developers encounter phantom APIs that do not exist in released packages, fail to compile code samples, file duplicate confusion bug reports, and the engineering team suffers brand erosion and severe documentation churn when the implementation details inevitably shift during actual pull request landing.
