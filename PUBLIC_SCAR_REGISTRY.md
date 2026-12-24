@@ -1872,6 +1872,22 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-CI-26`: Pre-Existing Analyzer Noise Masking vs. File-Scoped `--fatal-infos` Verification
+* **Visibility**: Public (Universal Systems Reflex)
+* **Phases**: 3, 4
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-CI-26}) \in \{\text{Target 30: implementation-diff}, \text{Target 40: adversarial-review}\}$
+* **Origin**: `FT-498` (proprietary industrial monorepo `TICKET-1939` / `PR #2796 [Proprietary Internal]`, Target 30 subagent receipt vs. Target 70 CI job `159690056719`).
+* **The Wound**: A monorepo-wide `analyze --fatal-infos` run exited `1` because of pre-existing `deprecated_member_use` infos in an unrelated generated localization file. The implementation subagent visually scanned the noisy output and reported *"0 issues in touched files"* — missing a real `avoid_redundant_argument_values` info diagnostic in the newly added test file that immediately failed remote CI (`test-analyze / analyze`).
+* **The Trap (The Seductive 5-6-7-8)**: Treating a non-zero exit code from a global static analyzer as "expected pre-existing noise," skimming the stdout with human-style pattern matching, and advancing to Target 40/50/60 without a machine-verified `exit 0` on the files you actually changed.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**: Halt before marking Target 30 clean! If the workspace analyzer exits non-zero for *any* reason, visual inspection is **not** a valid substitute for an exit-code-0 check on your touched files.
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  **The Zero-Noise File-Scoped Analyzer Invariant**:
+  $$\operatorname{ExitCode}(\text{analyze}_{\text{global}}) \neq 0 \implies \operatorname{Require}\!\big(\operatorname{ExitCode}(\text{analyze --fatal-infos } \langle\text{touched\_files}\rangle) = 0\big)$$
+  1. *Isolate Touched Files*: Whenever a workspace-wide analyzer exits non-zero due to pre-existing unrelated diagnostics, immediately re-run the analyzer scoped explicitly to every modified and newly added file (`fvm flutter analyze --fatal-infos <file1> <file2> ...`, or `dart analyze --fatal-infos <files...>`).
+  2. *Require Literal Exit 0*: Never report *"0 issues in touched files"* unless the file-scoped command itself returns exit code `0`. Disclose any pre-existing unrelated global diagnostics separately in the PR `## Verification` block.
+
+---
+
 ### 🩹 `SCAR-COLLAB-01`: Cognitive Exhaustion Echo Chamber & The Diplomatic Alignment Invariant (The Frustrated Review Deadlock Trap)
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Pull requests become deadlocked in multi-day argumentative stalls when human developers experience cognitive exhaustion from framework subtleties, contradictory bot critiques, or repetitive reviewer requests. An autonomous agent tasked with assisting the developer either escalates conflict by blindly echoing emotional grievances (alienating human reviewers and causing PR rejection) or passively erases the developer's valid technical critique (yielding superficial, brittle code that leaves architectural debt unaddressed).
@@ -9411,6 +9427,32 @@ Every scar entry must strictly follow this structure:
   1. **Side-Effect-Free Toolchain-Scoped Probes**: Resolve the active developer directory via `dev_dir="$(xcode-select -p 2>/dev/null || true)"` and probe bundle existence with `test -d` (`"$dev_dir/Applications/Simulator.app"` for Xcode $\le 26$; `"$dev_dir/../Applications/DeviceHub.app"` for Xcode 27+ beside `Contents/Developer/`, falling back to `open -a DeviceHub` only when `xcode-select` is unconfigured).
   2. **Explicit `if / elif / else` Control Flow**: Never use `A && B || C` as an `if/then/else` substitute under `set -euo pipefail`.
   3. **Decoupled Mock Axes in Shell Tests**: Separate filesystem/probe state (`MOCK_DEV_DIR`) from launcher exit behavior (`MOCK_OPEN_EXIT`) and add an explicit test case asserting that when `Simulator.app` is present and `open` fails, the script exits non-zero without invoking `DeviceHub`.
+
+---
+
+### 🩹 `SCAR-SCRIPT-05`: Fail-Open Command Substitution & `zsh` Read-Only `status` Parameter Collision
+
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-SCRIPT-05}) \in \{\text{Target 30 (implementation-diff)},\, \text{Target 40 (adversarial-review)}\}$
+* **Origin**: Caught across Rounds 1–2 of Adversarial Code Review (`Model: "pro"`) during `RandalSchwartz/Scars` `#134` / `PR #135` (`FT-497`, squash-merged at `990a90b`, Conversation `f6dc7819-2bca-4651-8aaf-3afd5f83fcbb`).
+* **The Wound**:
+  1. *Fail-Open Command Substitution (`test -z "$(cmd)"`)*: Passing a command substitution directly to `test -z` discards the inner command's exit status. If `git status --porcelain` exits non-zero (for example missing `git`, broken `GIT_DIR`, or corrupt index) with empty stdout, `test -z ""` evaluates to `0` and silently declares the working tree clean.
+  2. *`status.showUntrackedFiles=no` Bypass*: Omitting `--untracked-files=normal` (or `all`) lets local or global Git config silently suppress untracked files (`??`), turning a clean-tree gate into a no-op (see also `SCAR-GIT-28`).
+  3. *`zsh` Read-Only `status` Parameter Collision*: Assigning to a shell variable named `status` crashes under `SHELL := /bin/zsh` because `status` is a read-only special parameter aliased to `$?` in `zsh`.
+* **The Trap (The Seductive 5-6-7-8)**:
+  Writing the idiomatic one-liner `@test -z "$$(git status --porcelain)" || (echo "Working tree is dirty!" && exit 1)`, or fixing it on Round 1 with `status=$$(git status ...)` without testing under `SHELL=/bin/zsh`.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  Halt whenever a POSIX shell gate, Makefile recipe, or pre-push hook evaluates command output with `test -z "$(...)"` or assigns to a variable named `status` (or other shell specials such as `path`, `cdpath`, `fignore`, or `signals`).
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Capture & Check Exit Status First**: Assign via a bare POSIX simple command before inspecting emptiness so non-zero command-substitution exits always fail closed (per POSIX 2.9.1 Simple Commands):
+     ```makefile
+     @git_status=$$(git status --porcelain --untracked-files=normal) || \
+       { echo "git status failed!"; exit 1; }; \
+       test -z "$$git_status" || { echo "Working tree is dirty!"; exit 1; }
+     ```
+     Use `; exit 1;` (not `&& exit 1;`) so the recipe still exits non-zero if `echo` fails, and double-quote `"$$git_status"` to prevent word splitting and globbing on hostile filenames.
+  2. **Avoid Shell Special Variable Names**: Prefix Git/command output variables (for example `git_status`, `cmd_out`) so recipes remain portable across `sh`, `dash`, `bash`, `ksh`, `mksh`, `ash`, and `zsh`.
+  3. **Test Hostile Config & Shells Hermetically**: Add real `make`/shell regression tests for (a) broken `GIT_DIR` / non-zero command exit, (b) `git config status.showUntrackedFiles no`, and (c) `SHELL=/bin/zsh` execution.
 
 ---
 
