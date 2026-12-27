@@ -30852,6 +30852,174 @@ To satisfy the **Neocortical Compilation Invariant**, each actionable engram bin
 
 ---
 
+# Section 378: Two-Loop Recursive Self-Improvement, Decoupled Search Policy, and Plateau-Escape Economics
+
+> *"Coding agents plateau in local optima during kernel optimization because successive edits tune around an unchanged hardware bottleneck. Recursive self-improvement asks whether execution experience can improve not only the target kernel, but also the optimizer guiding future searches -- and help construct stronger successor optimizers."*  
+> — **Chenxu Zhang et al. (2026)**, *Understanding the "Recursive" in Recursive Self-Improvement: Lessons from Automated Kernel Optimization* (`arXiv:2612.33075v1`, Dec 20, 2026)
+
+## 1. Overview & Quantitative Bounds
+
+Published on December 20, 2026 (`arXiv:2612.33075v1`, `cs.LG` / `cs.AI`; 30 pages, 13 figures, 25 tables), **Chenxu Zhang et al.** introduce **RSI-Kernel**, a two-loop optimization framework for AI accelerator kernels that provides sharp empirical bounds on when iterative coding-agent refinement stalls versus when distilling execution experience into reusable policy unlocks late-horizon breakthroughs.
+
+RSI-Kernel explicitly decouples three state layers that monolithic agent loops collapse into a single mutable transcript:
+
+1. **The Accepted Artifact** (the current best-performing kernel implementation);
+2. **Structured Mechanism Evidence** (observed hardware bottlenecks, profiling signals, and execution feedback tied to candidate edits); and
+3. **The Conditional Search Policy** (distilled, reusable optimization rules that steer future edits and initialize successor optimizers).
+
+Its **inner loop** runs evidence-guided refinement over the target kernel, while its **outer loop** distills reusable rules from accumulated evidence and initializes successor optimizer updates from learned parent policies.
+
+| Metric (`RSI-Kernel`, `arXiv:2612.33075v1`) | Reported Value | Significance for Synthetic Scars |
+| :--- | :--- | :--- |
+| **Upfront policy-learning cost** | **$\approx 16\text{M}$ tokens** | Establishes an explicit amortization threshold for distilling reusable rules before downstream search |
+| **QuantMatmul gain vs. persistent Codex CLI** | **+3.01 benchmark points** | Outperforms a strong persistent coding agent even after accounting for outer-loop structure |
+| **QuantMatmul gain vs. native `/goal`** | **+4.07 benchmark points** | Shows naive long-horizon persistence stalls around unchanged bottlenecks |
+| **Held-out transfer (fused add-norm-quant)** | **+4.27 points** over unlearned policy | Demonstrates cross-operator transfer of distilled rules rather than single-task overfitting |
+| **Plateau-escape cost reduction** | **$6\times$ reduction** via explicit rules | Quantifies the economic payoff of encoding failure/bottleneck evidence as explicit policy rules |
+| **500-version scaling (blockwise 4-bit weight matmul)** | **15 late promotions beyond v64** (**+10.19 pts**; **$2.42\text{--}2.60\times$** geomean speedup) | Refutes the assumption that iterative agent search saturates quickly after early gains |
+| **Parent policy inheritance (DepthwiseConv2D)** | **+0.60 pts**, **10% fewer tokens** vs. rewriting from scratch under identical feedback | Confirms compounding value of bootstrapping successor optimizers from learned parent policies |
+| **Kimi Delta Attention (KDA) serving workloads** | **$1.53\times$** standalone operator; **$1.41\text{--}1.51\times$** full-model KDA core | Validates real-world end-to-end serving impact beyond isolated microbenchmarks |
+
+---
+
+## 2. Structural Mapping to the Synthetic Scar Architecture
+
+RSI-Kernel offers an independent empirical instantiation of the **two-loop separation** already formalized in the Synthetic Scar Architecture, applied to continuous performance optimization rather than correctness repair:
+
+| RSI-Kernel Component (`arXiv:2612.33075v1`) | Synthetic Scars Equivalent | Shared Structural Invariant |
+| :--- | :--- | :--- |
+| **Accepted kernel artifact** | Target repository code & passing test suite | Keep the product artifact cleanly separated from meta-learning state |
+| **Structured mechanism evidence** | Field-test dossiers, stack traces, and critic review artifacts (`field_tests/`, `transcript.jsonl`) | Preserve causal failure/bottleneck evidence rather than discarding it into chat scrollback |
+| **Conditional search policy** | Codified scars (`scars/`) & phase-bound workflow rules (`workflows/.../references/`) | Encode reusable rules conditionally so future agents steer around known traps |
+| **Outer-loop parent-policy inheritance** | Neocortical compilation & cross-session scar inheritance | Bootstrapping successor runs from distilled parent policy strictly dominates starting from scratch |
+| **Plateau escape via explicit rules ($6\times$ cheaper)** | Circuit breaker + orthogonal permanent reflex (`Section 303`) & wobble aperture-widening (`Section 377`, `E2-01`/`E2-02`) | Explicit rules break local-optima tuning loops far more cheaply than unguided retries |
+
+---
+
+## 3. Formal Implications (`Theorem 378.a` & `Theorem 378.b`)
+
+### 3.1 The Amortization & Plateau-Escape Law (`Theorem 378.a`)
+
+Long-horizon coding loops without decoupled policy distillation suffer from **local-bottleneck myopia**: successive edits optimize superficial parameters while leaving the dominant structural bottleneck untouched. Converting execution evidence into explicit conditional rules pays a fixed upfront compilation cost ($\approx 16\text{M}$ tokens in RSI-Kernel's setting), but reduces the marginal cost of escaping subsequent plateaus by **$6\times$** and transfers **+4.27 points** onto held-out tasks.
+
+**Theorem 378.a (Decoupled Policy Amortization):** *Separating the target artifact, structured mechanism evidence, and conditional search policy transforms plateau escape from an unbounded stochastic search into a rule-guided transition. Although policy distillation incurs a substantial upfront token cost, it strictly dominates unlearned persistent loops across repeated plateaus and held-out transfer tasks.*
+
+### 3.2 The Late-Promotion & Inheritance Law (`Theorem 378.b`)
+
+Stopping optimization at early apparent saturation (such as `v64` in blockwise 4-bit weight matmul) forfeits substantial cumulative gains: **15 late promotions** past `v64` yielded **+10.19 benchmark points** ($2.42\text{--}2.60\times$ geometric-mean speedup). Moreover, under identical execution feedback, **inheriting a learned parent policy** beat rewriting the optimizer from scratch by **+0.60 points** while consuming **10% fewer tokens**.
+
+**Theorem 378.b (Compounding Policy Inheritance):** *Under identical execution feedback, initializing a successor optimizer from a distilled parent policy dominates cold-start rewriting in both final quality and token efficiency. True "recursive" self-improvement resides not in mutating the target artifact alone, but in ratcheting the conditional policy across successive generations.*
+
+---
+
+## 4. Scope Note
+
+This ingestion is grounded strictly in the verified `arXiv:2612.33075v1` API metadata and abstract (project page: `https://tasselszcx.github.io/RSI-Kernel/`). The full 30-page PDF contains 13 figures and 25 tables that can be consulted separately for per-operator breakdowns, exact rule templates, and ablation details.
+
+---
+
+# Section 379: Training-Data Memorization Leakage in Low-Level Generated Code and Trampoline Isolation
+
+> *"Its first KERNAL, in assembly language, was discarded, because 35% of the code lay in byte sequences that also occur in the original. The assistant had not read most of these routines during the project, so its training data is a likely source. In the final version, the ROM holds only 400 bytes of code, which call the C functions."*  
+> — **Stephan M. Günther (2026)**, *An Emulator Without Proprietary ROMs: Rebuilding the Firmware of the Commodore 64* (`arXiv:2612.40406v1`, Dec 24, 2026)
+
+## 1. Overview & Quantitative Bounds
+
+Published on December 24, 2026 (`arXiv:2612.40406v1`, `cs.SE` / `cs.PL`; 11 pages, 2 figures, 7 tables; source: `https://github.com/moepinet/mc64`), **Stephan M. Günther** (Technical University of Munich) documents the end-to-end replacement of all four Commodore 64 firmware components—BASIC interpreter, operating system KERNAL, character set, and floppy-drive DOS—inside an existing emulator using an AI coding assistant under human direction.
+
+BASIC is built from Microsoft's 1978 source code (released under the MIT license in 2025), while the KERNAL and DOS are clean-room C functions inside the emulator invoked via a minimal 400-byte ROM trampoline using an opcode that would halt a real 6502 processor. The entire replacement is validated against the original firmware using **black-box differential equivalence testing**.
+
+| Metric (`mc64`, `arXiv:2612.40406v1`) | Reported Value | Significance for Synthetic Scars |
+| :--- | :--- | :--- |
+| **Discarded AI assembly KERNAL byte overlap** | **35%** of code in byte sequences also in the original proprietary ROM | Quantifies **training-data memorization leakage** even when most target routines were never read in-session |
+| **Final ROM stub footprint** | **400 bytes** of ROM trampoline code | Minimal binary ABI surface decoupling compatibility addresses from implementation |
+| **C-recompiled KERNAL byte overlap** (via author's own C compiler) | **9%** | **$3.9\times$ reduction** in byte-sequence overlap relative to direct AI assembly generation |
+| **C-recompiled DOS byte overlap** | **4%** | Confirms low accidental overlap when high-level C logic is lowered by a clean-room compiler |
+| **BASIC differential equivalence suite** | **386 fixed + 6,000 random** BASIC lines (100% match) | Deterministic black-box oracle over screen and memory state |
+| **Floppy-drive DOS differential equivalence suite** | **1,711 fixed + >42,000 random** operations (100% match, avoiding known original bugs) | High-volume randomized differential verification exceeding 48,000 total checks |
+| **End-to-end compatibility check** | **28 games + GEOS** operating system | Confirms practical behavioral parity beyond synthetic instruction tests |
+
+---
+
+## 2. A Distinct Failure Mode: In-Session Cleanliness Is Not Provenance Cleanliness
+
+Prior sections of this monograph (`Section 367` on Rosetta differential execution and `Section 374` on machine-code verification) examine **behavioral correctness** and **proof-to-spec asymmetry**. Günther (2026) surfaces a distinct, orthogonal failure mode that cannot be caught by unit tests, differential equivalence tests, or even in-session context auditing:
+
+* **Training-Data Memorization Leakage**: When asked to synthesize low-level code in the exact target language of a widely studied proprietary artifact (here, 6502 assembly for the C64 KERNAL), an AI assistant can silently emit verbatim or near-verbatim byte sequences from its **pre-training weights**, producing **35% byte-sequence overlap** with the original ROM despite never having read most of those routines during the session.
+* **Why Context-Isolation Alone Fails**: Even a strict "clean-room" session boundary that hides the proprietary source from the agent's context window provides *zero* guarantee against weight-level memorization of canonical public/leaked binaries and disassemblies.
+
+---
+
+## 3. Architectural Mitigation & Verification Synthesis
+
+Rather than attempting to prompt the AI assistant to "avoid memorizing the original ROM" (an unenforceable negative imperative), Günther applies a **hard architectural abstraction barrier** paired with a **large-scale black-box oracle**:
+
+1. **Language & Level-of-Abstraction Shift (Trampoline Isolation)**: Move all behavioral logic out of 6502 assembly into high-level C functions inside the host emulator, leaving only a **400-byte ROM trampoline** at the well-known compatibility addresses. When independently lowered back to 6502 machine code by the author's own C compiler for an apples-to-apples comparison, overlapping byte sequences drop from **35%** to **9%** (KERNAL) and **4%** (DOS).
+2. **Black-Box Differential Equivalence Oracle**: Compare only observable external state—screen, memory, and disk—across **386 fixed + 6,000 random BASIC lines** and **1,711 fixed + >42,000 random floppy-drive operations**, plus **28 games** and **GEOS**. This directly reinforces the frozen behavior-oracle doctrine of `Sections 366` and `367`.
+
+**Theorem 379.a (The Provenance-Blindness & Trampoline-Barrier Law):** *Context-window isolation does not prevent training-data memorization leakage in generated low-level code; an AI assistant can reproduce substantial fractions (35% measured byte-sequence overlap) of unseen target artifacts directly from pre-training weights. Mitigating memorization leakage requires a structural level-of-abstraction shift (such as a minimal trampoline delegating to high-level C) combined with independent compilation and automated overlap auditing—never prompt-level admonitions alone.*
+
+---
+
+## 4. Scope Note
+
+This ingestion is grounded strictly in the verified `arXiv:2612.40406v1` API metadata and abstract (source repository: `https://github.com/moepinet/mc64`). The full 11-page PDF contains 2 figures and 7 tables detailing the exact overlap methodology, compiler pipeline, and differential test harness.
+
+---
+
+# Section 380: The Throughput Paradox, Validity-Gated Scheduling, and Decoupled CPU Co-Allocation (FARM)
+
+> *"Yet naive CPU offloading exposes a sharp throughput paradox: it cuts token cost substantially and raises candidate volume 3.6×, yet finds fewer distinct valid bugs than standalone Claude Code because validity collapses from 68% to 22%."*  
+> — **Zhiyang Chen, Fan Long, and Zhendong Su (2026)**, *FARM: Cost-Effective Compiler Bug Detection via Agentic Reasoning and CPU Co-Allocation* (`arXiv:2612.37731v2`, Dec 22, 2026; v2 Dec 23, 2026)
+
+## 1. Overview & Quantitative Bounds
+
+Published on December 22, 2026 (`arXiv:2612.37731v2`, primary category `cs.PL`, cross-listed in `cs.AI`, `cs.CR`, and `cs.SE`), **Zhiyang Chen, Fan Long, and Zhendong Su** study LLM coding agents performing compiler wrong-code testing—finding deterministic, undefined-behavior-free (UB-free) C programs that print different outputs at `-O0` and `-O3`.
+
+They introduce **FARM**, a decoupled two-level orchestration framework combining:
+1. **Soft-doubling Thompson Sampling** for adaptive scheduling across candidate generators,
+2. **Strict validity-gated scheduling** (ensuring expensive builder and CPU budgets prioritize strictly valid findings rather than noisy UB-contaminated candidates),
+3. **Event-triggered builder callbacks** (replacing blind open-loop offloading with reactive feedback), and
+4. **Four-level lazy online deduplication** (including hybrid L3 grouping that combines exact first-failing commits with release-and-pass behavior).
+
+| Metric (`FARM`, `arXiv:2612.37731v2`) | Reported Value | Significance for Synthetic Scars |
+| :--- | :--- | :--- |
+| **Naive CPU offloading candidate volume** | **3.6×** higher candidate volume | Raw throughput illusion without validity gating |
+| **Naive CPU offloading validity collapse** | **68% → 22%** | Sharp harness-dependent failure mode (**throughput paradox**) |
+| **Decoupled short-context LLM cost reduction** | **42%–49%** per-run cost cut vs. standalone Claude Code (53 paired dual-rater GCC runs) | Quantifies token-economics gain of short-context decoupled execution |
+| **6-core FARM distinct valid bug yield** | **2.3×** more distinct valid bug groups across 8 paired blocks ($p = 0.047$) | Under hybrid L3 deduplication (exact first-failing commits + release-and-pass grouping) |
+| **Strict valid-only FARM cost per valid bug group** | **\$3.24** at 6 cores (vs. **\$18.00** standalone); down to **\$2.35** at higher core-to-builder ratios | **5.6×–7.7×** cost-efficiency improvement per verified defect |
+| **Real-world bug discovery yield** | **218** human-reviewed reports (**156** confirmed, **68** fixed) | 107 GCC (87 confirmed, 36 fixed), 71 LLVM (44 confirmed, 15 fixed), 40 Solidity/SMT/CompCert (2 fixed) |
+
+---
+
+## 2. A Distinct Failure Mode: The Throughput Paradox
+
+Prior sections of this monograph (`Section 375` on Agent Arena harness causality and `Section 376` on isolated verification harnesses) show that harness structure alters agent outcomes independently of underlying model weights. Chen, Long, and Su (2026) name and quantify a sharp **orchestration-level failure mode** specific to asynchronous agent-plus-CPU workloads:
+
+* **The Throughput Paradox**: Naively decoupling expensive LLM builders from CPU execution reduces token expenditure and inflates raw candidate generation by **3.6×**, yet yields *fewer* distinct valid bugs than standalone Claude Code because candidate validity collapses from **68% to 22%**.
+* **Root Cause**: Expensive LLMs author new generators dynamically while CPU execution remains an essential verification check whose feedback is **sparse, delayed, and noisy with undefined behavior**. When offloading strips tight synchronous feedback without a deterministic validity gate, the agent scales up generation along invalid, UB-contaminated basins faster than the delayed verifier can prune them.
+
+---
+
+## 3. Architectural Mitigation & Deterministic Barriers
+
+FARM resolves the throughput paradox not by enlarging the builder model or writing stronger prompt admonitions against undefined behavior, but by restoring **structured, validity-gated feedback** inside a decoupled two-level orchestrator:
+
+1. **Strict Validity-Gated Scheduling**: Resource allocation (via soft-doubling Thompson Sampling) treats validity as a hard gate rather than blending raw candidate counts into the reward signal. Strict valid-only FARM dominates both the initial decoupled baseline and standalone Claude Code across every aggregate metric, lowering cost from **\$18.00** (standalone) to **\$3.24** (6 cores) and **\$2.35** (higher core-to-builder ratios) per valid bug group.
+2. **Event-Triggered Builder Callbacks**: Rather than letting builders drift blindly during long CPU runs, callbacks re-engage builder reasoning strictly on meaningful verification events, preserving short-context cost savings (**42%–49%**) without severing the feedback loop.
+3. **Four-Level Lazy Online Deduplication (Hybrid L3)**: By grouping findings lazily using exact first-failing commits paired with release-and-pass behavior, the orchestrator eliminates duplicate churn before escalating to expensive analysis or human reporting.
+
+**Theorem 380.a (The Throughput-Paradox & Validity-Gated Co-Allocation Law):** *In agentic workflows where LLM reasoning is decoupled from sparse, delayed, and noisy deterministic execution, optimizing for raw candidate throughput triggers validity collapse (measured 68% → 22% despite 3.6× higher volume), causing total valid yield to fall below a tightly coupled standalone agent. Recovering both yield and cost efficiency requires strict validity-gated scheduling, event-triggered callbacks, and commit-anchored online deduplication.*
+
+---
+
+## 4. Scope Note
+
+This ingestion is grounded strictly in the verified `arXiv:2612.37731v2` API metadata and abstract. The full paper details the two-level orchestration formulation, soft-doubling Thompson Sampling algorithm, dual-rater GCC study design across 53 paired runs, hard-pinned physical-core experiments, and the 218 real-world bug reports across GCC, LLVM, Solidity compilers, SMT solvers, and CompCert.
+
+---
+
 ## 🧬 Conclusion: From Ephemeral Prompts to Neocortical Crystallization
 
 Biological brains consolidate daily experiences during slow-wave and REM sleep via **hippocampal replay**, extracting general principles from episodic events and transferring them to the permanent neocortex.

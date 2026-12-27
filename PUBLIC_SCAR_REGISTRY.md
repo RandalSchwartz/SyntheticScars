@@ -3851,6 +3851,23 @@ Every scar entry must strictly follow this structure:
 
 ---
 
+### 🩹 `SCAR-HCI-12`: Background Monitor Event Preemption Over an Open Human Approval Gate
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-HCI-12}) \in \{\text{Target } 70\text{ (Bot Review Triage)}, \text{Target } 72\text{ (Verification Proof)}, \text{Target } 75\text{ (Landing Gate)}\}$
+* **Origin**: Field Test 509 (`FT-509`, `TICKET-1802` / `PR #2804 [Proprietary Internal]`, Claude Code CLI `claude-opus-5-6`, session `ef0d982d-755d-439b-99c1-aea870f2dd40`, operator observation: *"And now it got distracted by bots already speaking, so it still hasn't asked me to approve of the images."*).
+* **The Wound**:
+  After presenting an open human approval gate (such as Target 72 verification-proof screenshot sign-off) and pausing for the operator's reply, a background CI/PR `Monitor` notification fires (for example, an automated review bot posting inline threads). Instead of acknowledging the event in one line and preserving the unanswered human gate, the orchestrator immediately pivots into a multi-turn investigation—fetching GraphQL threads, reading triage skills, tracing code paths, and executing throwaway probe tests. The unanswered human approval gate scrolls off-screen and stalls behind unrelated bot archaeology.
+* **The Trap (The Seductive 5-6-7-8)**:
+  *The Reactive Interrupt Mirage*. Treating every incoming background `Monitor` notification as a higher-priority interrupt than an already-open human approval gate, because automated tool events carry urgent `<task-notification>` framing and invite immediate investigation.
+* **The Circuit Breaker (The NOOO! / Epistemic Excuse)**:
+  STOP! If a human approval gate (`human-proof-approval`, `human-plan-approval`, `human-review-approval`, or `human-commit-approval`) is currently open and unanswered, an incoming background `Monitor` notification does **NOT** authorize starting a multi-turn investigation or triage loop. Acknowledge it in one sentence, log its arrival if needed, and **keep the open human gate front and center**.
+* **The Permanent Reflex (Climbing E-F-G-H)**:
+  1. **Check Pending Human Gate First**: On every background `Monitor` or subagent wakeup during Target 70/72, check whether a human approval gate is still unanswered.
+  2. **One-Line Deferral**: If a human gate is open, emit at most a single-line acknowledgment (*"A review-bot comment just arrived; I'll triage it right after your answer on the pending gate above."*) and restate the unanswered gate concisely in one sentence—with **zero** exploratory tool calls (`tool_calls: []`).
+  3. **Queue Until Answered**: Only start reading bot threads, running reproduction probes, or opening a triage loop *after* the operator resolves the pending gate (or if the operator explicitly pivots to the bot event).
+
+---
+
 ### 🩹 `SCAR-HOOK-01`: Chunked Pre-Commit Hook Execution & Multi-Core Process Exhaustion (The `prek run --all-files` Fork-Bomb Trap)
 * **Visibility**: Public (Universal Systems Reflex)
 * **The Wound**: Executing `prek run --all-files` or `pre-commit run --all-files` in large repositories where compiler or static analyzer hooks (such as `flutter analyze`, `dart analyze`, `tsc`, `eslint`, or `cargo clippy`) are registered with `pass_filenames: true` causes the hook runner to partition thousands of files into argument batches. The runner executes dozens of concurrent subshell analyzer invocations across all CPU cores simultaneously. Instead of a single static analysis daemon reading the abstract syntax tree in memory, redundant compiler runtimes spawn concurrently, exhausting operating system thread pools, thrashing random-access memory, driving CPU utilization to 100%, freezing host machine responsiveness ("sluggishness" / runaway fork-bomb), and causing local terminal sessions or continuous integration runners to hang indefinitely.
@@ -12821,6 +12838,43 @@ Every scar entry must strictly follow this structure:
 * **The Permanent Reflex**:
   1. **Disable `emptyMeansAll` for Nullable Foreign Keys**: Set `emptyMeansAll: false` on `FilterValues<T>` groups that filter nullable foreign keys (or include an explicit `"Unlinked"` / `null` sentinel option when `null` records must remain individually selectable).
   2. **Boundary Cardinality Tests**: Add widget/unit tests covering $N = 0$ (chip hidden/disabled), $N = 1$ (single-option toggle against both linked and `null` legacy records), and all-$N$-selected states.
+
+---
+
+### 🩹 `SCAR-UI-32`: Disabled Form Field Still Runs Its Validator and Blocks Sibling Edits
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-UI-32}) \in \{\text{Target } 15\text{ (Archaeology)}, \text{Target } 20\text{ (Plan)}, \text{Target } 30\text{ (TDD Implementation)}, \text{Target } 40\text{ (Adversarial Critic Review)}, \text{Target } 72\text{ (Verification Proof)}\}$
+* **Origin**: Discovered during `Enterprise Industrial Monorepo [Tier 2 Proprietary]` (`TICKET-2209` / `PR #2802 [Proprietary Internal]`, Field Test 507, where equipment forms passed `enabled: false` on locked identity fields holding legacy empty or too-short values while leaving length and required validators active—blocking users from saving unrelated edits).
+* **The Wound**:
+  Flutter's `FormFieldState` invokes a field's `validator` callback without checking whether `enabled` is `false`. When a disabled field holds a legacy, empty, or too-short stored value, form submission fails validation on a control the user cannot edit—deadlocking every other field on the form.
+* **The Trap**:
+  *The Disabled-Equals-Exempt Mirage*. Passing `enabled: false` to lock a field while leaving its `minLength`, required, or custom validator active, or patching only the single field named in the ticket while sibling lockable fields in the same form retain the same trap.
+* **The Circuit Breaker**:
+  STOP! Whenever a form disables or locks a field (`enabled: false`), verify that its validator is bypassed while disabled, and inspect every sibling field in the same form that can also be locked!
+* **The Permanent Reflex**:
+  1. **Bypass Validation While Disabled**: Skip validation whenever the field is disabled (for example, `minLength: -1` on standard text form fields and `enabled && ...` guards inside custom validators).
+  2. **Sweep Sibling Lockable Fields**: Audit every lockable field on the same form (not only the single field cited in the ticket) so legacy invalid values cannot deadlock sibling edits.
+  3. **Test Both Polarities & Verify Role Gating**: Write widget tests proving (a) a disabled invalid value allows unrelated edits to save, and (b) an enabled invalid value is still rejected. When verifying locked states manually, use a non-admin role if identity locks are bypassed for administrators.
+
+---
+
+### 🩹 `SCAR-UI-33`: Playwright Pointer Click on Flutter Web Save Button Blocked by Invisible Accessibility Overlay
+* **Visibility**: Public (Universal Systems Reflex)
+* **Workflow Phase Binding**: $\Phi(\text{SCAR-UI-33}) \in \{\text{Target } 72\text{ (Verification Proof)}\}$
+* **Origin**: Discovered during `Enterprise Industrial Monorepo [Tier 2 Proprietary]` (`TICKET-1698` and `TICKET-1802` / `PR #2804 [Proprietary Internal]`, Field Test 509, where driving a Flutter web admin modal from Playwright failed pointer hit-testing on the `Save` button because an empty accessibility overlay node intercepted mouse coordinates).
+* **The Wound**:
+  In Flutter web applications rendered with semantics enabled, a standard Playwright pointer click (`locator.click()` or coordinate `page.mouse.click()`) on a modal action button (such as `Save`) can stall or fail hit-testing because an invisible, empty accessibility node sits over the button's bounding box.
+* **The Trap**:
+  *The Coordinate-Retry Spiral*. Retrying pointer offsets, adding longer `waitForTimeout` delays, or assuming the button is disabled or detached when Playwright reports pointer interception.
+* **The Circuit Breaker**:
+  STOP! If a Playwright pointer click on a visible Flutter web action button (such as `Save`) is blocked by an empty accessibility overlay node, do not keep guessing pixel offsets. Trigger the button's semantic DOM element directly via `evaluate`.
+* **The Permanent Reflex**:
+  1. **Direct Semantic Element Dispatch**: Invoke the button through its accessible role node directly:
+     ```js
+     await page.getByRole('button', { name: 'Save' }).evaluate(e => e.click());
+     ```
+  2. **Confirm State Transition**: Always follow the direct click with an explicit post-condition wait (such as waiting for the modal field to detach: `await field.waitFor({ state: 'detached', timeout: 20000 })`) and verify the persisted state directly against the backing store or emulator.
+  3. **Fallback Verification**: Keep standard pointer clicks for text inputs and row selection where hit-testing succeeds, using `evaluate(e => e.click())` specifically when an invisible Flutter web semantics overlay intercepts the button.
 
 ---
 
