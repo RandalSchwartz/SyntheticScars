@@ -764,6 +764,92 @@ In Suite 4, generated unit tests were compiled and executed in the Dart VM again
 
 ---
 
+### 5.5 Discriminator #2: Empirical Opportunity-for-Repeat Overlap Matrix ($O_{\text{repeat}}$)
+
+To directly falsify the vacuity hypothesis ($H_{\text{vacuous}}$) defined in Section 9.6 (`paper/10_further_study_independent_experimental_replication_protocols.md`)—that near-zero repeat failure rates ($R_{\text{fail}} = 0.34\%$) arise because subsequent tickets touched isolated, orthogonal subsystems—we implemented a pure-Dart, fail-closed aggregate analyzer (`tools/analyze_overlap.dart`) and scanned the Cohort B (`[ENTERPRISE-COHORT-B]`) non-merge git history from `2026-08-25` through `2026-12-28` (`data/OVERLAP_MATRIX_REPORT.md`, `data/overlap_matrix_results.json`):
+
+```bash
+dart tools/analyze_overlap.dart --repo-path <cohort-b-repo> --ref origin/main \
+  --since 2026-08-25 --until 2026-12-28 \
+  --out-json data/overlap_matrix_results.json --out-md data/OVERLAP_MATRIX_REPORT.md
+```
+
+The analyzer enforces zero-leak aggregation (discarding commit hashes, subjects, file paths, and diff lines immediately after classification), normalizes date bounds deterministically to UTC author dates (`%aI`), skips code diff regexes on Markdown files, and runs a fail-closed confidentiality audit importing the canonical regex constants from `tools/bundle_scars.dart` before emitting output. Across the Cohort B window:
+
+* **Non-Merge Commits Scanned**: `2,878` (`1,989` PR-tagged squash/merge commits, `69.1%`)
+* **Cross-Cutting Commits ($\ge 2$ categories)**: `1,532` (`53.2%`); **`4+` categories simultaneously**: `1,159` (`40.3%`), while only `192` (`6.7%`) touched `0` mapped categories
+* **Public Universal Scars Mapped**: `226` across 11 populated categories (`l10n` has `0` dedicated public scar directory entries and is retained as an un-scarred structural row)
+* **Total Scar-Weighted Post-Codification Exposure ($O_{\text{repeat}}^{\text{post}}$)**: **`131,196`** strictly chronological scar–commit exposure pairs ($\mathbf{1}[t(\text{commit}) > t(\text{scar})]$)
+
+> **Methodological Note (Modularization Epoch & Scope)**: Individual files under `scars/` were modularized in commit `8418b21` (`2026-09-27`). Earlier scars existed in the monolithic `SCAR_REGISTRY.md` since `2026-08-22`. Using per-file git add-dates therefore produces a **conservative lower bound** on `postCodificationCommits` and $O_{\text{repeat}}^{\text{post}}$. Cross-referencing `O_repeat` directly against per-session $\mathcal{D}$-Event deflection telemetry (`Section 5.3`) is left to future work.
+
+| Category | Public Scars | Earliest Scar Date | Full-Window Commits | Density | Post-Codification Commits | Scar-Weighted Post Exposure |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `test` | 37 | `2026-09-27` | 1,419 | 49.3% | 1,259 | **39,845** |
+| `doc` | 21 | `2026-09-27` | 1,274 | 44.3% | 854 | **16,457** |
+| `async` | 21 | `2026-09-27` | 1,241 | 43.1% | 1,103 | **20,088** |
+| `data_db` | 11 | `2026-09-27` | 1,016 | 35.3% | 894 | **5,475** |
+| `ui` | 33 | `2026-09-27` | 916 | 31.8% | 804 | **20,222** |
+| `riv` | 20 | `2026-09-27` | 899 | 31.2% | 783 | **13,578** |
+| `l10n` | 0 | — | 658 | 22.9% | 0 | 0 |
+| `backend_ts` | 12 | `2026-09-27` | 437 | 15.2% | 405 | **4,164** |
+| `type` | 10 | `2026-09-27` | 420 | 14.6% | 378 | **3,203** |
+| `ci` | 26 | `2026-09-27` | 272 | 9.5% | 218 | **3,942** |
+| `storage` | 20 | `2026-09-27` | 205 | 7.1% | 184 | **2,768** |
+| `sec` | 15 | `2026-09-27` | 152 | 5.3% | 138 | **1,454** |
+
+Monthly exposure density intensified rather than tapered across the window (noting that `2026-08` is a 7-day partial month beginning `2026-08-25` with `118` commits, and `2026-12` ends `2026-12-28` with `603` commits): `test` climbed from `28` (`23.7%` in `2026-08`) to `498` (`82.6%` in `2026-12`), `async` from `26` (`22.0%`) to `425` (`70.5%`), `riv` from `14` (`11.9%`) to `308` (`51.1%`), and `ui` from `20` (`16.9%`) to `322` (`53.4%`). Pairwise co-occurrence (`test × async = 1,212`, `data_db × test = 939`, `async × data_db = 879`, `riv × test = 868`) confirms that Cohort B maintenance continuously re-entered dense, overlapping failure surfaces after scar codification.
+
+---
+
+### 5.6 Cross-Scale Replication: 4-Gate Rapid-Regret Miner Ablation (`G1`–`G4`)
+
+To test whether Sam Labbe's 445-commit `tinyjsapp` TypeScript Rapid-Regret Miner findings (`THEORY.md` §338.11) generalize to a large enterprise Flutter/TypeScript monorepo, we implemented a fail-closed, streaming Dart miner (`tools/mine_rapid_regret.dart`, `test/tools/mine_rapid_regret_test.dart`) using commit-landing timestamps (`%cI`, with a `60`-minute out-of-order grace buffer; note `tools/analyze_overlap.dart` in §5.5 uses author timestamps `%aI`) and scanned the entire non-merge git history of Cohort B (`[ENTERPRISE-COHORT-B]`, `2024-09-24` to `2026-12-28`, **`5,458` non-merge commits**; `data/RAPID_REGRET_MINER_REPORT.md`, `data/rapid_regret_miner_results.json`):
+
+```bash
+# 1. Export a seeded stratified sample strictly outside the Scars repo:
+dart tools/mine_rapid_regret.dart --repo-path <cohort-b-repo> --ref origin/main \
+  --window-minutes 60 --sample-count 48 --seed 146 \
+  --sample-out-local <outside-repo-sample.json>
+
+# 2. Adjudicate pairs locally into {"windowMinutes": 60, "labels": [{"pairId": "...", "firstSha": "...", "secondSha": "...", "label": "STRICT_COMMISSION|STRICT_OMISSION|PARTIAL_SAME_AREA|FALSE_FORWARD_PROGRESS"}]}, then score:
+dart tools/mine_rapid_regret.dart --repo-path <cohort-b-repo> --ref origin/main \
+  --window-minutes 60 --labels-json <outside-repo-labels.json> \
+  --out-json data/rapid_regret_miner_results.json --out-md data/RAPID_REGRET_MINER_REPORT.md
+```
+
+Within the primary `60`-minute overlapping-file window, the scan yielded **`1,815` candidate commit pairs** (with window sensitivity from `810` pairs at `15m` to `4,239` pairs at `240m`):
+
+| Gate / Intersection | Passing Pairs | Share of `1,815` Pairs | Comparison vs. `tinyjsapp` (`445` commits) |
+| :--- | :---: | :---: | :--- |
+| **`G1`** (`fix`-verb on `C_{k+1}`) | **319** | **17.6%** | `82.4%` noise reduction on full `1,815`-pair population (vs. `70%` measured on `tinyjsapp`'s `43`-pair stratified sample) |
+| **`G2`** (non-doc / non-changelog) | **1,734** | **95.5%** | Excludes pure `*.md` / `CHANGELOG` / `docs/` overlap |
+| **`G3`** (hunk-polarity inversion) | **796** | **43.9%** | Captures line-deleting edits + release-bot version bumps |
+| **`G4`** (`additive-same-symbol`) | **1,367** | **75.3%** | Passes `18/24` (`75.0%`) of labeled `G1` pairs |
+| **`G1 ∧ G2`** | **317** | **17.5%** | Only `2` doc-only pairs inside `G1` |
+| **`G1 ∧ G3`** | **133** | **7.3%** | High-density precision stratum (`10/12` strict in sample) |
+| **`G1 ∧ G4`** | **200** | **11.0%** | Drops `6/24` labeled `G1` pairs (`1` `FALSE_FORWARD_PROGRESS`, `5` strict or partial) |
+| **`G1 ∧ G2 ∧ G3 ∧ G4`** | **116** | **6.4%** | Tightest four-gate intersection |
+
+#### Stratified Hand-Labeled Sample (`N = 48`, Balanced Across `{G1, G3}`)
+
+We exported a seeded (`seed = 146`) 48-pair stratified sample (`12` pairs per `{G1, G3}` cell) strictly outside `Scars` and adjudicated every pair into `STRICT_COMMISSION` (`14`), `STRICT_OMISSION` (`5`), `PARTIAL_SAME_AREA` (`7`), or `FALSE_FORWARD_PROGRESS` (`22`). Local adjudication sheets remain archived outside `Scars` to uphold Tier 2 confidentiality:
+
+| Stratum | Population Pairs | `STRICT_COMMISSION` | `STRICT_OMISSION` | `PARTIAL_SAME_AREA` | `FALSE_FORWARD_PROGRESS` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `G1_G3` | 133 | 8 | 2 | 2 | 0 |
+| `G1_noG3` | 186 | 5 | 1 | 5 | 1 |
+| `noG1_G3` | 663 | 1 | 2 | 0 | 9 |
+| `noG1_noG3` | 833 | 0 | 0 | 0 | 12 |
+
+Three empirical contrasts with the single-app `tinyjsapp` benchmark emerge immediately (all Horvitz-Thompson population-weighted figures below are computed and emitted directly by `tools/mine_rapid_regret.dart` in `data/rapid_regret_miner_results.json` and `data/RAPID_REGRET_MINER_REPORT.md`):
+
+1. **Commission vs. Omission Is Repository-Regime Dependent**: Within the `19` labeled strict regrets (`G1` over-sampled), **`14` (`73.7%`) were `STRICT_COMMISSION`** and **`5` (`26.3%`) were `STRICT_OMISSION`**. Under Horvitz-Thompson inverse-probability weighting across the `1,815`-pair population, the estimated split is **`221.4` Commission (`59.9%`) vs. `148.2` Omission (`40.1%`)** — still sharply contrasting with `tinyjsapp`'s `4/4` (`100%`) Omission. Rapid-fire monorepo CI/workflow fixes, lint cleanups, and direct reverts generate abundant line-replacing Commission pairs alongside additive Omission fixes.
+2. **Population-Weighted Recall Exposes `fix`-less Repairs (`n = 12` per stratum)**: On the balanced raw sample, `G1` achieved `66.7%` strict precision (`95.8%` partial-inclusive) and `84.2%` strict recall. Re-weighting by stratum population (`133, 186, 663, 833`) yields an estimated **`369.6` strict regrets across `1,815` pairs (`20.4%` baseline)**, with population-weighted `G1` strict precision of **`63.9%`** and strict recall of **`55.2%`** (and `G3` weighted strict precision of **`34.7%`**, recall **`74.8%`**). Because `noG1_G3` holds `663` population pairs and `n = 12` carries non-trivial binomial sampling variance, unlabeled rapid repairs (`chore:` debug-print removal, parser edge-case additions, and `style:` input trimming) represent a substantial un-captured slice outside `G1`.
+3. **Monorepo Noise Sources Absent from Small Repos**: `5` of the `12` sampled `noG1_G3` pairs were consecutive automated release version bumps (`pubspec.yaml` + `CHANGELOG.md`), and shared hub files (`firestore.rules`, localization `*.arb` bundles) generated unrelated `G1` overlaps (`PARTIAL_SAME_AREA`), reinforcing why a Stage-2 semantic refinery remains mandatory before feeding mined pairs into preference optimization (`THEORY.md` §338.11, Law 3).
+
+---
+
 ## 6. Case Studies
 
 ---
